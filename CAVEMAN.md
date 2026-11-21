@@ -745,6 +745,14 @@ Before the doors, the rules. These are the same for every door:
 
 Two choices make four doors: **where** the fluid lives (infinite space, or a box that repeats forever), and **whether a hand is allowed**.
 
+### The picture
+
+![Four doors: arena × hand gives A, B, C, D](clay_doors.svg)
+
+*Read it left to right. The first fork is **where** the fluid lives; the second, written on the branches, is **whether a hand may push**. That gives four leaves. The two grey doors ask for a proof about **every** admissible start. The green and blue doors ask for **one** counterexample pair. A and B are shut; the audited proof walks through C, and reaches D by corollary.*
+
+**Caveman:** first ask where goo live. Then ask hand or no hand. Four leaf come out. Grey leaf want all goo safe — big rock to lift. Green and blue leaf want one goo boom — small rock, and caveman bring own hand.
+
 ### The two words that decide everything: EVERY and ONE
 
 This is the whole asymmetry, and almost nobody explains it.

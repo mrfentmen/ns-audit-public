@@ -24,6 +24,7 @@ The audit's two findings:
 | `BUZZWORDS.md` | Every invented label the paper uses (§A–G) and every real technical term it assumes you know (§H), each defined. |
 | `cone_weights.svg` | The diagram: the generalized cone and the two viscous weights, with the `2h` gap. |
 | `equation_terms.svg` | The four terms of the equation, one panel each: clock, advection, viscosity, pressure. |
+| `clay_doors.svg` | The four Clay alternatives as a decision tree: arena × hand → A, B, C, D, with EVERY versus ONE and each door's status. |
 
 ## The three-sentence summary
 
