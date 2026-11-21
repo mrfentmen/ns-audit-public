@@ -2,7 +2,7 @@
 %  Statement-Design Arbitrage and Verification Limits:
 %  A Forensic Code Audit of the openai/NavierStokesAndEuler Repository
 %
-%  Companion to ns-audit/AUDIT_LOG.md, entries E0--E54.
+%  Companion to ns-audit/AUDIT_LOG.md, entries E0--E65.
 %  All code citations are to commit f9e8bc5.
 % =====================================================================
 % Compile with LuaLaTeX or XeLaTeX: the Lean listings are quoted verbatim,
@@ -108,7 +108,11 @@ which quantities are reflected into \emph{types}: exponents that appear as
 indices (the $\ell^p$ exponent, the differentiability order) are checked by
 unification and a wrong one is a type error, whereas a multiplicative constant
 inhabiting $\exists C\ge 0,\ \forall x,\ \norm{Tx}\le C\norm{Sx}$ is checked
-only for inhabitation. We show this is epistemic, not logical: the headline
+only for inhabitation. Unification decides agreement with the \emph{declared}
+type family, not the fitness of that family as a model of the intended problem:
+a consistently misspecified exponent elaborates without complaint, so the
+guarantee is internal consistency, not correspondence. We show this is
+epistemic, not logical: the headline
 theorem mentions no constant, so the barrier cannot make it false, but it
 forecloses effective bounds, machine dimension analysis, and any claim that the
 constants are small enough for a subsequent numerical step.
@@ -133,11 +137,15 @@ the artifact verifies (zero axioms, no \ct{native\_decide}, no \ct{unsafe}, no
 comparison theorem whose hypotheses are nearly empty) and what it does not (any
 numerical size, any dimension, any physical realizability). The conclusion is a
 verdict about statement design and verification scope, not about soundness: the
-logical integrity of the artifact is robust, and the theorem it proves is true. Its stated whole-space result matches the
+logical integrity of the artifact is robust, and the theorem it states holds
+\emph{if} the kernel accepts it. We did not recompile the repository, so that
+acceptance is reported here rather than reproduced, and no step of the upstream
+proof is shown to be false. The stated whole-space result matches the
 data and the conclusion of alternative (C) of the Clay statement---zero is an
 admissible datum, and a smooth compactly supported force is stronger than
 Clay's rapid-decay requirement---and it is silent on the unforced alternatives
-(A) and (B).
+(A) and (B). The periodic Navier--Stokes and Euler developments in the same
+repository are outside the scope of this audit.
 \end{abstract}
 
 \medskip
@@ -146,7 +154,7 @@ similarity ansatz, dependent type theory, proof auditing, statement design.
 
 \noindent\textbf{Data availability:} commit \texttt{f9e8bc5} of
 \texttt{openai/NavierStokesAndEuler}; audit log
-\file{ns-audit/AUDIT\_LOG.md}, entries E0--E54. Every code citation below is a
+\file{ns-audit/AUDIT\_LOG.md}, entries E0--E65. Every code citation below is a
 \file{path:line} pair in that commit. We did not recompile the repository; see
 \S\ref{sec:limits}.
 
@@ -177,6 +185,10 @@ acceptance by nine independent external checkers; we did not re-run them
 This is, by any measure, a serious piece of proof engineering. The question this
 paper asks is not whether it compiles. The question is what, precisely, the
 compiled object certifies.
+
+The audit is confined to that whole-space forced result. The repository also
+reports periodic Navier--Stokes and Euler theorems; they are outside the scope
+of this paper, and no claim made here applies to them.
 
 \subsection{What the artifact proves}
 
@@ -497,7 +509,12 @@ $\ct{Lp}\ \mathbb{C}\ 4$. To use one where the other is expected, the
 elaborator must solve the unification problem $6\stackrel{?}{=}4$, which fails.
 Hence: \emph{any exponent reflected into an index is checked by unification, and
 changing it by a nonzero amount is a type error.} For such exponents the kernel
-is a complete decision procedure.
+is a complete decision procedure---\emph{relative to the declared type family}.
+It decides whether a term inhabits the type it was given, not whether that type
+is the one the physics requires; a development that consistently encodes the
+wrong exponent in an index elaborates exactly as smoothly as a correct one. The
+guarantee is internal consistency with the specification, not correspondence
+between the specification and the problem.
 
 \paragraph{Terms are only inhabited.} By contrast
 \[
@@ -1511,7 +1528,7 @@ OpenAI, \emph{NavierStokesAndEuler}, GitHub repository, commit
 \bibitem{audit}
 A.~El Sayad and John, \emph{Forensic audit log for
 \texttt{openai/NavierStokesAndEuler}}, \file{ns-audit/AUDIT\_LOG.md}, entries
-E0--E54 (companion document).
+E0--E65 (companion document).
 
 \bibitem{lean}
 L.~de~Moura and S.~Ullrich, \emph{The \Lean{}~4 theorem prover and programming

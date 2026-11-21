@@ -3143,3 +3143,52 @@ exposed beyond the byline the author chose to publish.
 addresses; absolute home or system paths — every path in this log is repository-relative or
 `~`-relative; vendored upstream source; blobs deleted from earlier commits but still reachable in
 history; published tags, notes, stashes or refs beyond `main`.
+
+---
+
+## E65 — Force smoothness: discharged at `of_localized_fields`, reintroduced at `hlim`; disposition of an external review (2026-11-21)
+
+*Intuition.* A parcel arrives at a counter already stamped. The clerk at the counter did not forge the stamp — someone upstream applied it — but the clerk also cannot tell you what is inside. The only question is who stamped it, and on what authority.
+
+### 1. The question
+
+An external review raised the strongest open item in this audit: `ActualCandidate.of_localized_fields` takes smoothness of the force as a hypothesis, and the log had never traced where the construction supplies it. If the hypothesis were merely assumed, then `force_smooth` in the candidate record would be an assumption wearing the clothes of a theorem.
+
+### 2. The chain, followed to the bottom
+
+| step | declaration | what it does |
+|---|---|---|
+| 1 | `NavierStokes/R3/ActualCandidate.lean:67` | `compactForce_smooth`: a smooth cutoff times `hf`, giving `ContDiff ℝ ∞ (R3CompactCandidate.compactForce f)` |
+| 2 | `NavierStokes/R3/ActualCandidate.lean:87` | `hF := PositiveTimeForce.force_contDiff (compactForce_smooth hf)` — the final force's smoothness is *derived* from `hf` |
+| 3 | `NavierStokes/R3/ActualCandidate.lean:109` | `force_smooth := hF` — the record field is populated by that derivation, not by the hypothesis itself |
+| 4 | `NavierStokes/LocalScheduleWitness.lean:131,137` | `selected_periodic_candidate` returns `∃ forcing, CandidateProperties … ∧ ContDiff ℝ ∞ forcing`: the `hf` fed into step 2 is a proved conjunct of an earlier theorem |
+| 5 | `NavierStokes/MixedPeriodicAssembly.lean:338` | `exists_candidate_force` produces that `forcing` together with its `hf` |
+| 6 | `NavierStokes/CandidateFromLimits.lean:82,86` | `force` is *defined* as the glued trace of the actual residual — "No force is an input to this definition" (`:81`) — and `force_smooth` is `smoothExtension_contDiff (tracedResidual_smooth …)` |
+| 7 | `NavierStokes/CandidateFromLimits.lean:47` | `tracedResidual_smooth` needs `hlim : ∀ n, Tendsto (iteratedFDeriv ℝ n (fun z => navierStokesResidual u p z.1 z.2)) (fun x => L x n) (𝓝[<] 1)` — supplied locally uniform limits of every normal jet of the residual |
+
+**Verdict.** The smoothness obligation is *not assumed* at `of_localized_fields`; it is discharged there and re-created one level up as `hlim`. No `Classical.choose` and no `sorry` sits at that boundary: the residual is defined, and the force is the residual's trace. What the chain does require is that the residual's jet tower converge locally uniformly to the supplied `L` as `t ↑ 1`. That is analytic content — the same content carried by the solving theory behind `meanSolve`/`highSolve` — and it is where a complete audit must go next. It is not a gap in what the artifact states; it is a boundary at which the artifact consumes a limit hypothesis.
+
+### 3. What this changes, and what it does not
+
+- README's "the force's global smoothness is *proved*, not assumed" stands, and now carries a citation trail (§2 above).
+- It does **not** upgrade the audit to "no analytic obligation survives". One does survive: `hlim`.
+
+### 4. Disposition of the review
+
+Accepted and applied:
+
+| item | action |
+|---|---|
+| abstract asserted "the theorem it proves is true" | replaced with the conditional form, matching the README's own caveat |
+| manuscript cited `E0--E54` at `MANUSCRIPT.tex:5`, `:149`, `:1514` | updated to `E0--E65` |
+| type-index claim too categorical | qualified in the abstract and in the "indices versus terms" section: unification checks the *declared* type family, not its fitness as a model of the physics |
+| scope unstated | abstract and §1.1 now record that the audit covers the whole-space forced result only, and that the periodic and Euler results are excluded |
+
+Corrections to the review:
+
+- It reported that the README still cited E0–E54. At HEAD the README cited E0–E64; only the manuscript was stale. The figure is now E0–E65 throughout.
+- It stated that the actual construction *must* supply the force-smoothness hypothesis, implying it had not been shown to. It is supplied, by the chain in §2.
+- It read the anisotropy finding as being presented as a failure of the construction. Remark `rem:scoping` in `MANUSCRIPT.tex` already confines the finding to the operator ("Any estimate written as '$\nu\Delta$ acts with weight $q^{b-2}$' is, on this family, an assertion about the radial part alone"), and E63 §5 withdraws "no order-by-order expansion exists". No manuscript edit was needed for this.
+- Its central reservation — that no concrete error in the upstream proof is demonstrated — is correct, and is now stated in the abstract rather than left to the conclusion.
+
+*Log only. No finding is retracted, and no Lean declaration is contradicted by this entry.*

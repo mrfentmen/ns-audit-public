@@ -18,7 +18,7 @@ The audit's two findings:
 | File | What it is |
 |---|---|
 | `MANUSCRIPT.tex` | The audit paper, 1,555 lines. LuaLaTeX or XeLaTeX. |
-| `AUDIT_LOG.md` | The working log: entries E0–E64, every `path:line` citation behind the paper. |
+| `AUDIT_LOG.md` | The working log: entries E0–E65, every `path:line` citation behind the paper. |
 | `PHASE2-FINDINGS.md` | Second-pass findings: the anisotropic weights, the three "free doors", the packets. |
 | `CAVEMAN.md` | The whole thing rewritten in caveman. Every finding, plus §13–15: the equation symbol by symbol, why 3D is the hard case, and the four Clay doors A–D. |
 | `BUZZWORDS.md` | Every invented label the paper uses (§A–G) and every real technical term it assumes you know (§H), each defined. |
@@ -28,7 +28,7 @@ The audit's two findings:
 
 ## The three-sentence summary
 
-The artifact is logically clean — no reachable `sorry`, no `axiom`, no `native_decide`, no `unsafe`, no `implemented_by`, and the force's global smoothness is *proved*, not assumed. But the kernel answers only "does this term inhabit this type", so constants and real exponents — which live in terms, not types — are never weighed or dimensioned. Separately, the repo's own derivative identities show the viscous term is two pieces with weights differing by `2h`, so no admissible member is isotropic, while the whole scale regime sits behind a single `Classical.choice`.
+The artifact is logically clean — no reachable `sorry`, no `axiom`, no `native_decide`, no `unsafe`, no `implemented_by`, and the force's global smoothness is *proved*, not assumed (trace in E65). But the kernel answers only "does this term inhabit this type", so constants and real exponents — which live in terms, not types — are never weighed or dimensioned. Separately, the repo's own derivative identities show the viscous term is two pieces with weights differing by `2h`, so no admissible member is isotropic, while the whole scale regime sits behind a single `Classical.choice`.
 
 ## What this audit did not do
 
@@ -50,5 +50,7 @@ cd NavierStokesAndEuler && git checkout f9e8bc5
 All citations are `path:line` pairs into that commit.
 
 ## Scope
+
+The audit examines one result: the whole-space forced Navier–Stokes theorem behind `breakdownStatement`. The repository's periodic Navier–Stokes and Euler developments are not audited here, and no claim is made about them.
 
 Independent commentary, not affiliated with OpenAI. The upstream repository's own licence governs its code; the audit documents are the authors' own work.
