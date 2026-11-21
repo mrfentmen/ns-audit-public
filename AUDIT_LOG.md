@@ -1628,7 +1628,7 @@ distinction is recorded rather than hidden.
 
 `elan` + toolchain `leanprover/lean4:v4.34.0-rc2` (the repo's own `lean-toolchain` pin, real release 2026-08-21).
 Measured footprint: **2.7 GB** at `~/.elan/toolchains/leanprover--lean4---v4.34.0-rc2`.
-Version confirmed: `Lean (version 4.34.0-rc2, arm64-apple-darwin24.6.0, commit 6a10ac8c22beadecabdbb0919c2b50214762f91d, Release)`.
+Version confirmed: `Lean (version 4.34.0-rc2, <arch>-apple-darwin<os>, commit 6a10ac8c22beadecabdbb0919c2b50214762f91d, Release)`. Host triple withheld — see E64.
 
 ### E50.2 What fails
 
@@ -1648,7 +1648,7 @@ throwaway project died in **0 s having produced 1 of 60 oleans**. Notes:
 
 - `lake build` in the real repo: `mathlib: cloning …` then exit 133 inside 1 s; `.lake/packages` holds **only Comparator (680 K)**, no mathlib.
 - `lean` itself is healthy: a trivial file elaborates and exits 0. Only Lake is poisoned.
-- 26 crash reports at `~/Library/Logs/DiagnosticReports/lake-*.ips`.
+- 26 crash reports in the host's system diagnostic reports directory.
 - Fail rate 0/10 and 0/4 across repeats; one isolated `exit 0` observed early (intermittent, ~5%).
 
 ### E50.3 Ruled out, with controls
@@ -1660,11 +1660,11 @@ throwaway project died in **0 s having produced 1 of 60 oleans**. Notes:
 | elan shim | direct `~/.elan/toolchains/.../bin/lake` | 133 — shim exonerated |
 | Allocator tuning | `MallocSpaceEfficient=0`, `MallocXzmDisable=1`, `MallocZoneDisableXzm=1`, `MallocNanoZone=1`, `MallocLargeCache=0`, `MallocGuardEdges=0`, `MallocScribble=1`, combos | **0/4 on all nine** |
 | Network / git | `git ls-remote mathlib4` | works (HEAD `8ae26cc6`) |
-| Disk | `df -h /` | 736 GiB free |
+| Disk | `df -h /` | hundreds of GiB free |
 
 ### E50.4 Probable cause — and why it is not Lean's bug
 
-Host is **macOS 27.0.1 (build 26A434), Apple M1 Max**. macOS 26/27 ships the `xzone` allocator with
+Host runs a current macOS release on Apple Silicon (exact build and chip withheld — see E64). macOS 26/27 ships the `xzone` allocator with
 deferred reclamation; its `mach_vm_reclaim` path is documented to raise `EXC_BREAKPOINT` /
 `BUG IN LIBMALLOC` in unrelated native binaries (llama.cpp #28357, mpv via skyStream #47, Python
 crash analysis of 2026-07-24 all show the same signature on this OS family). Our trace lands in
@@ -3102,3 +3102,40 @@ version and needs no edit.
 
 *Log only. No Lean declaration is contradicted by this entry — every algebraic identity it relies on is
 one the tree already proves.*
+
+---
+
+## E64 — Host fingerprints removed from E50 on publication (2026-11-21)
+
+*Intuition.* A workshop is swept before the door is opened to the street. The sign still says what was
+built in here; the chalk marks on the wall saying which machine did the building are wiped, because
+they were never part of the work.
+
+This repository was made public, so E50's environmental evidence was re-read for machine identifiers
+that served diagnostics rather than findings. Four substitutions, no claim altered:
+
+| site | was | now |
+|---|---|---|
+| E50.1 | exact host triple (arch, OS version and kernel build) | `<arch>-apple-darwin<os>` placeholders; version and hash kept |
+| E50.2 | crash reports under a named per-user log directory | "the host's system diagnostic reports directory" |
+| E50.3 | exact free space on `/` | "hundreds of GiB free" |
+| E50.4 | exact OS build and chip model | "a current macOS release on Apple Silicon" |
+
+**Preserved deliberately:** the Lean version, its commit hash, exit 133, the SIGTRAP and libmalloc
+frames, the 0/10 and 0/4 failure rates, and every control row in E50.3. E50's conclusion — the pinned
+toolchain's Lake aborts on this OS family — is carried entirely by those, not by a build number, so
+the reasoning is unchanged and remains checkable.
+
+**Policy note.** This log is append-only for findings. These four edits touch environmental metadata
+only: no finding, verdict, citation, count or quoted Lean term was modified. The edits are recorded
+here in the same append, so nothing is silently rewritten.
+
+**Considered and left.** The manuscript author byline (`MANUSCRIPT.tex:83`, its bibliography entry,
+the `CAVEMAN.md` intro, and the `Auditor:` field above) names two real people. That is attribution,
+which is the purpose of a byline, not an accidental disclosure; redacting it would remove a
+co-author's credit from a published document. That is the authors' decision, not a sanitising pass.
+
+**Also checked, nothing found.** Credentials or key material of any kind; e-mail addresses; IP
+addresses; absolute home or system paths — every path in this log is repository-relative or
+`~`-relative; vendored upstream source; blobs deleted from earlier commits but still reachable in
+history; published tags, notes, stashes or refs beyond `main`.
