@@ -567,6 +567,12 @@ That is the whole Millennium Problem. Four terms and a constraint.
 
 **Caveman:** how fast goo goes changes because goo drag itself, goo rub itself, goo push itself, and hand push.
 
+### The picture
+
+![The four terms of the Navier-Stokes equation and the one job each one does](equation_terms.svg)
+
+*One equation, four jobs. **(a)** the clock measures; **(b)** advection sharpens — the spinning tube thins and must spin faster, and nothing pushed it; **(c)** viscosity smooths, and the minus sign is the whole point, because it only ever removes energy; **(d)** pressure is not tracked, it is solved from the velocity everywhere at once. The band at the bottom is what the four terms are **not** allowed to break: `f` is the only door energy comes in through, and `∇·u = 0` is a rule none of them may violate.*
+
 ### The card
 
 | Symbol | Name | What it does, human | What it does, caveman |

@@ -23,6 +23,7 @@ The audit's two findings:
 | `CAVEMAN.md` | The whole thing rewritten in caveman. Every finding, plus §13–14 breaking the equation down symbol by symbol. |
 | `BUZZWORDS.md` | Every invented label the paper uses (§A–G) and every real technical term it assumes you know (§H), each defined. |
 | `cone_weights.svg` | The diagram: the generalized cone and the two viscous weights, with the `2h` gap. |
+| `equation_terms.svg` | The four terms of the equation, one panel each: clock, advection, viscosity, pressure. |
 
 ## The three-sentence summary
 
