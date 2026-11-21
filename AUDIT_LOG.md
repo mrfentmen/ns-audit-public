@@ -1664,7 +1664,7 @@ throwaway project died in **0 s having produced 1 of 60 oleans**. Notes:
 
 ### E50.4 Probable cause — and why it is not Lean's bug
 
-Host runs a current macOS release on Apple Silicon (exact build and chip withheld — see E64). macOS 26/27 ships the `xzone` allocator with
+Host runs a current macOS release on Apple Silicon (exact build and chip withheld — see E64). recent macOS releases ship the `xzone` allocator with
 deferred reclamation; its `mach_vm_reclaim` path is documented to raise `EXC_BREAKPOINT` /
 `BUG IN LIBMALLOC` in unrelated native binaries (llama.cpp #28357, mpv via skyStream #47, Python
 crash analysis of 2026-07-24 all show the same signature on this OS family). Our trace lands in
@@ -1672,7 +1672,7 @@ libmalloc's own validator at thread exit, not in Lean code. Ruled out by constru
 raised by `libsystem_malloc`, before any Lean-level error path.
 
 **Implication for the audit's reproducibility, not for its content:** the repository pins a
-prerelease toolchain whose Lake predates this OS. Any party re-running these checks on macOS 27 with
+prerelease toolchain whose Lake predates this OS. Any party re-running these checks on a current macOS release with
 `v4.34.0-rc2` will hit the same wall. A Linux host or the `leanprover/lean4:v4.34.0-rc2` container
 image is the indicated environment.
 
@@ -3120,6 +3120,8 @@ that served diagnostics rather than findings. Four substitutions, no claim alter
 | E50.2 | crash reports under a named per-user log directory | "the host's system diagnostic reports directory" |
 | E50.3 | exact free space on `/` | "hundreds of GiB free" |
 | E50.4 | exact OS build and chip model | "a current macOS release on Apple Silicon" |
+
+**Further generalised (2026-11-21).** Two remaining macOS version references, in the allocator passage and its advisory sentence, now say a current or recent macOS release. The allocator behaviour is attributed to the release family, which is what the evidence supports, so no claim changes.
 
 **Preserved deliberately:** the Lean version, its commit hash, exit 133, the SIGTRAP and libmalloc
 frames, the 0/10 and 0/4 failure rates, and every control row in E50.3. E50's conclusion — the pinned
