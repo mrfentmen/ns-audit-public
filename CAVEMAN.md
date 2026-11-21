@@ -715,4 +715,137 @@ Caveman: **goo moves because goo drag goo, goo rub goo, goo push goo. Hand outsi
 
 ---
 
+## 15. THE CLAY QUESTION: FOUR DOORS, YOU ONLY NEED ONE
+
+People say "the Navier–Stokes problem" like it is one question. It is not. Clay's official statement is a **menu of four questions**, and the rules say: prove **any one** of them and the problem is resolved. You do not have to prove all four. You do not have to prove the strongest one.
+
+Fefferman's official description says the four options give "reasonable leeway to solvers while retaining the heart of the problem." That sentence is the key to the whole thing. Clay deliberately made four doors because one door was too narrow to walk through.
+
+### The rules of the game
+
+Before the doors, the rules. These are the same for every door:
+
+| Rule | Condition | Human | Caveman |
+|---|---|---|---|
+| Starting flow | (4): `\|∂ᵅu₀(x)\| ≤ C/(1+\|x\|)^K` | Smooth, incompressible, and dies off faster than any power at infinity | Starts fast enough nowhere, and fades at the edges |
+| Force | (5): `\|∂ₓᵅ∂ₜᵐf\| ≤ C/(1+\|x\|+t)^K` | If a hand is allowed, it must be smooth and fade away in both space and time | If hand exists, hand must be gentle and let go |
+| Solution | (6): `u, p ∈ C^∞(ℝ³ × [0,∞))` | Smooth for **all** future time. No corner, no kink, no infinity, ever | Goo smooth forever. Never breaks |
+| Energy | (7): `∫\|u\|² < C` for all `t ≥ 0` | One single number caps the total sloshing, at every time | One number cap the whole pond, always |
+
+**The important bit:** a "solution" means smooth **forever** with **capped** energy. Not smooth for a while. Not smooth with energy that creeps up. Forever, and capped. That is a very strict club to get into — which is exactly why it is easy to prove that something is *not* in it.
+
+### The four doors
+
+| Door | Where | Hand allowed? | What you must show |
+|---|---|---|---|
+| **A** | all of space `ℝ³` | **No** — `f ≡ 0` | **Every** allowed start stays smooth forever, with bounded energy |
+| **B** | repeating box `𝕋³` | **No** — `f ≡ 0` | **Every** allowed periodic start stays smooth forever |
+| **C** | all of space `ℝ³` | **Yes** — smooth, fast-fading `f` | **One** allowed start plus one hand, for which **no** smooth bounded-energy forever-solution exists |
+| **D** | repeating box `𝕋³` | **Yes** — smooth, fading in time | **One** allowed periodic pair with **no** smooth periodic forever-solution |
+
+Two choices make four doors: **where** the fluid lives (infinite space, or a box that repeats forever), and **whether a hand is allowed**.
+
+### The two words that decide everything: EVERY and ONE
+
+This is the whole asymmetry, and almost nobody explains it.
+
+**A and B say EVERY.** "Take any allowed start you like. I will show it never blows up." That is a statement about *all* of fluid dynamics. To prove it you must handle every possible starting flow, including the ones nobody has thought of yet. You cannot test your way there. You cannot pick a nice one.
+
+**C and D say ONE.** "There exists one allowed start and one allowed hand for which it blows up." You get to **choose** the setup. One counterexample. That is a claim about a single pair of objects.
+
+**Layman:** A is "no house in this city can ever catch fire." C is "here is one house, and I set it on fire myself." Those are not the same size of claim, and only one of them lets you bring your own matches.
+
+**Caveman:** Door A say *every* goo safe. Door C say *one* goo boom, and caveman get to bring own hand. Different size rock.
+
+### Door A — the real question, and nobody has opened it
+
+**Layman:** no outside force at all. Every smooth, fast-fading, incompressible starting flow stays smooth forever and its total energy never exceeds some fixed number. If this is true, the equations are a complete description of water: nothing you can do to a fluid makes the mathematics break.
+
+**Caveman:** no hand ever. Every goo, from every start, stay smooth forever, splash capped. Goo never break. Nobody prove this. Nobody disprove this either.
+
+This is the door most people mean when they say "solve Navier–Stokes." It is untouched.
+
+### Door B — same question, but in a box that repeats
+
+The periodic box `𝕋³` is space with the rule "walk off the right edge, come back on the left." No boundaries, no infinity to worry about, but no decay either — the flow wraps around instead of fading.
+
+**Layman:** the same universal claim as A, but on a torus. It is not easier in the way people hope; it removes the decay at infinity, which removes a tool, and it keeps the vortex stretching, which is the danger.
+
+**Caveman:** same as A but goo live on a ring-world. Walk off edge, come back other side. Still no hand. Still every start. Still nobody know.
+
+One detail that shows how careful the official text is: an **erratum** requires the pressure to be periodic too, not just the velocity. Small print, but it is the kind of small print that decides whether a proof matches the question.
+
+### Door C — breakdown, with a hand allowed
+
+**Layman:** there exists a smooth allowed starting flow and a smooth allowed force, both obeying the decay rules, such that **no** smooth finite-energy solution exists for all time. You only need one. And because a force is allowed, you are permitted to push the fluid yourself.
+
+**Caveman:** hand allowed. Caveman pick one smooth start and one smooth gentle hand. Then: goo boom, and no forever-goo with same hand exist anywhere. One is enough. Rock say yes, caveman win.
+
+This is the door the audit's subject walks through.
+
+### Door D — the same, in the periodic box
+
+**Layman:** one allowed periodic start and one allowed periodic force, fading in time, with no smooth periodic solution forever. Same shape of claim as C, different arena.
+
+**Caveman:** C, but ring-world, and the hand must fade away as time go on. Still only need one.
+
+### The trap that catches everyone
+
+**C is weaker than "A is false."** Not equal to it. Weaker.
+
+Because C lets you choose the force, proving C does **not** disprove A. Both of these can be true at the same time, with no contradiction anywhere:
+
+- Every unforced flow stays smooth forever (A true), **and**
+- Some forced flow blows up (C true).
+
+There is no conflict, because they are about different situations. A car that never breaks down when parked does not contradict a car that breaks down when you drive it into a wall.
+
+**Caveman:** goo never boom by itself, but goo boom if hand push bad enough. Both can be true. No fight between them.
+
+So the honest sentence is: **a proof of C resolves the Clay problem as posed. It does not answer the unforced question.** Those are two different achievements, and conflating them is the single most common error in coverage of this result.
+
+### What the repo actually hits
+
+Match the repo's theorem against the four doors:
+
+| Requirement for C | What the repo has | Pass? |
+|---|---|---|
+| Admissible start (4) | `u₀ = 0` — smooth, divergence-free, decays trivially | ✅ |
+| Admissible force (5) | Smooth, compactly supported in space **and** time | ✅ stronger |
+| Conclusion: no `(u,p)` in (6)–(7) | `¬ Nonempty (GlobalFiniteEnergySolution ν f)` | ✅ |
+| For every `ν > 0` | The ν-rescaling chain | ✅ |
+
+A compactly supported smooth force satisfies (5) automatically: outside a compact set it is exactly zero, so every derivative is bounded, and a bound is all (5) asks for. So the data checks are easy — and that is the point: **checking the data class does not verify the proof.** It only verifies that the statement is aimed at the right door.
+
+And the corollary pushes the construction into the periodic box, which aims it at **D** as well.
+
+### Why the prize is about energy
+
+One line explains the whole difficulty, and it is worth seeing once:
+
+```
+½‖u(t)‖² + ν ∫₀ᵗ ‖∇u(s)‖² ds  ≤  ½‖u₀‖²
+```
+
+**Layman:** the energy you start with is a budget. Friction spends it. What is left over is capped by what you began with. That sounds like exactly the control you need — and it is not enough.
+
+The equation is **scale-invariant**: if `u(x,t)` solves it, so does `λu(λx, λ²t)`. Under that scaling the energy changes by a factor of `λ⁻¹`, so **energy can be made arbitrarily small by zooming in**. The natural energy estimate therefore cannot see the small scales, because on those scales everything looks free. The critical quantity that *does* scale correctly is the `L³` norm, and controlling `L³` for all time is the open problem.
+
+**Caveman:** the ruler Clay hand you is too short to measure a splinter. Goo can always hide a sharp bit between the marks. That not a flaw in the ruler — it a fact about how goo shrink.
+
+This is called being **supercritical**, and it is why 90 years of technique has not closed door A.
+
+### The four doors, in one breath
+
+> **A:** no hand, every start, prove calm forever.
+> **B:** same, in a box that repeats.
+> **C:** hand allowed, find **one** start where it breaks.
+> **D:** same, in a box that repeats.
+>
+> **Any one wins. The repo goes for C, and reaches D by corollary. A and B are untouched.**
+
+Caveman: **A** — no hand, all goo safe. **B** — same, ring-world. **C** — hand okay, find one goo that boom. **D** — same, ring-world. **One door enough. Repo kick C, also kick D. A and B still shut.**
+
+---
+
 *Source: `MANUSCRIPT.tex` (1,555 lines) and `PHASE2-FINDINGS.md`, at commit `f9e8bc5`. If this file and the paper disagree, the paper is right and caveman is wrong.*
