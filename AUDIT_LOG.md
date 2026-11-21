@@ -3135,7 +3135,9 @@ intro, and the `Auditor:` field above) carries two names: one human author, and 
 produced this log. The agent name is a role label with no personal identity behind it, so there is
 nothing on that side to redact. The human name is a deliberate byline in a typeset document —
 attribution, not accidental disclosure — and removing it is the author's decision, not a sanitising
-pass.
+pass. **Resolved (2026-11-21):** the author confirmed ownership of the human name on the byline, and
+that `John` is this log's agent auditor rather than a person. Both names stay. Nothing personal is
+exposed beyond the byline the author chose to publish.
 
 **Also checked, nothing found.** Credentials or key material of any kind; e-mail addresses; IP
 addresses; absolute home or system paths — every path in this log is repository-relative or
