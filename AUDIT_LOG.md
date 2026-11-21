@@ -3192,3 +3192,59 @@ Corrections to the review:
 - Its central reservation — that no concrete error in the upstream proof is demonstrated — is correct, and is now stated in the abstract rather than left to the conclusion.
 
 *Log only. No finding is retracted, and no Lean declaration is contradicted by this entry.*
+
+---
+
+## E66 — The `hlim` chain followed to the bottom: derived, not assumed; and `meanSolve`/`highSolve` are not on it (2026-11-21)
+
+*Intuition.* E65 stopped at the gate and reported who had stamped the parcel. This entry walks the paperwork back through every office, and finds that the stamp was issued at the bottom of the building — from finite-stage estimates — not handed over at the door. It also reports that one of the two offices an outside reader suspected of issuing it does not belong to this building at all.
+
+### 1. The question
+
+E65 left `hlim` — the locally uniform convergence of every normal jet of the residual, `NavierStokes/CandidateFromLimits.lean:39` — as the surviving analytic obligation. An external review suggested tracing it "through `meanSolve` and `highSolve`". This entry does that, and reports what those two operators actually are.
+
+### 2. `hlim` is constructed, not postulated
+
+| step | declaration | what it does |
+|---|---|---|
+| 1 | `NavierStokes/CandidateFromLimits.lean:39` | `hlim` is a `variable`, so at this level it is an input |
+| 2 | `NavierStokes/MixedPeriodicAssembly.lean:360` | `have hlim := boundaryLimits_locallyUniform hz eA ev ep` — constructed from three named inputs, not assumed |
+| 3 | `NavierStokes/JointResidualLimits.lean:148` | `boundaryLimits_locallyUniform` turns **joint** limits at every point into **locally uniform** limits, via `locallyUniform_of_joint_limits` (`:56`) |
+| 4 | `NavierStokes/JointResidualLimits.lean:130` | `boundaryLimits_joint`: at each `x ≠ 0` the limit is the Taylor series of a chosen smooth one-sided extension; at `x = 0` it is `0` by `boundaryLimits_zero` (`:126`) |
+| 5 | `NavierStokes/LocalScheduleWitness.lean:103` | the extension inputs `eA eB eP : AwayExtensions` are themselves proved, from support data, by `selected_awayExtensions` |
+| 6 | `NavierStokes/MixedCandidateWitness.lean:30` | the remaining input is bundled as the last conjunct of `SelectedSchedule`: `VanishingJointJets (MixedDiagonalResidual.residual …)` |
+| 7 | `NavierStokes/LocalResidualFlatness.lean:80` | `exists_schedule_all_jetRates` **produces** a schedule satisfying that conjunct, from `StageEstimates` alone |
+| 8 | `NavierStokes/LocalResidualFlatness.lean:113` | `selected_schedule` instantiates it at the repository's fixed budget — header: "No raw-stage, finite-stage, smoothness, or rate assumption remains" |
+| 9 | `NavierStokes/MixedDiagonalResidual.lean:170` | `physical_vanishingJointJets`: the vanishing is *proved* from raw stage bounds, `JetRate` background/residual hypotheses and `SimilarityApproach.jet_tendsto_zero` |
+| 10 | `NavierStokes/ActualCandidateAssembly.lean:1177,1183` | `selected_witness` then `selected_candidate` close the top-level statement |
+
+**Verdict.** `hlim` is a theorem all the way down. Nothing in steps 2–10 is a `variable` at the point of use, and no `Classical.choice` is used to manufacture a limit: the family `L` is `boundaryLimits`, defined from the residual's own actual jets and proved independent of the extension chosen (`boundaryLimits_independent`, `JointResidualLimits.lean:175`). The chain bottoms out at `StageEstimates` — the finite-stage quantitative bounds — which is where the real analytic work lives.
+
+One consequence is worth stating because it is a genuine gain: at the singular point the limit is *forced* to be zero (`boundaryLimits_zero`), so the force's jet tower is flat at the origin (`extendedResidual_flat_at_origin`, `:273`). That is a property of the construction, not an assumption about it.
+
+### 3. `meanSolve` and `highSolve` are on a different branch
+
+The review's premise is wrong, and the check is one command:
+
+```
+grep -rn '^import Euler'      NavierStokes/   → 0
+grep -rn '^import NavierStokes' Euler/        → 0
+```
+
+The two trees share no imports in either direction. The roots confirm the split: `NavierStokes.lean` imports `NavierStokes.ComparatorSolution` and `NavierStokes.PaperResults`; `Euler.lean` imports `Euler.EulerSingularity`. Therefore `EulerMeanPacketProvider.meanSolve` (`Euler/MeanPacketProvider.lean:115`) and `EulerTransversePacketProvider.highSolve` (`Euler/TransversePacketProvider.lean:144`) are unreachable from `breakdownStatement`, and cannot be part of the `hlim` chain. Whatever they are, they are not what discharges the whole-space force obligation.
+
+For the Euler branch, their pattern is nonetheless identical and worth recording for a future entry: both are totalized by
+
+```lean
+if h : Nonempty (Forcing D raw) then (Classical.choice h).… else (0,0)
+```
+
+so off the admissible domain they return the zero field silently, and every fact about them must come through the `_of_admissible` lemmas (`meanSolve_of_admissible` `:122`, `highSolve_of_admissible` `:152`, and `highSolve_of_admissible` in `TransversePacketJoinedProvider.lean:97`). `meanSolve_contract` (`:127`) and `highSolve_contract` (`:157`) then assert the genuine equation, spatial smoothness and normalization — but only under `Nonempty (Forcing D raw)`. This is the same shape as the audit's constant finding: the *total* object is opaque, and correctness exists only on a domain the caller must supply. It is not a defect; it is a boundary worth naming.
+
+### 4. Effect on the audit's stated position
+
+- E65's "one analytic obligation survives: `hlim`" is now **superseded**: `hlim` is derived, and the surviving obligation is `StageEstimates` — the finite-stage bounds.
+- No finding is retracted. Nothing in the paper's two findings depends on this either way.
+- The review's recommendation to trace `meanSolve`/`highSolve` is answered by §3: they are not on the path, and the time is better spent on `StageEstimates`/`RawStageBounds`, which is where the quantitative content genuinely sits.
+
+*Log only. No Lean declaration is contradicted by this entry; every claim above is a `path:line` reading, not a recompilation.*

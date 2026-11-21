@@ -18,7 +18,7 @@ The audit's two findings:
 | File | What it is |
 |---|---|
 | `MANUSCRIPT.tex` | The audit paper, 1,555 lines. LuaLaTeX or XeLaTeX. |
-| `AUDIT_LOG.md` | The working log: entries E0–E65, every `path:line` citation behind the paper. |
+| `AUDIT_LOG.md` | The working log: entries E0–E66, every `path:line` citation behind the paper. |
 | `PHASE2-FINDINGS.md` | Second-pass findings: the anisotropic weights, the three "free doors", the packets. |
 | `CAVEMAN.md` | The whole thing rewritten in caveman. Every finding, plus §13–15: the equation symbol by symbol, why 3D is the hard case, and the four Clay doors A–D. |
 | `BUZZWORDS.md` | Every invented label the paper uses (§A–G) and every real technical term it assumes you know (§H), each defined. |
