@@ -12,7 +12,7 @@
 
 - **The repo** = `openai/NavierStokesAndEuler`, commit `f9e8bc5`. Big pile of code. 641,332 lines. 2,659 files.
 - **Lean** = talking rock that checks math. You give rock a proof. Rock says yes or no. Rock very strict about logic. Rock **not** strict about everything caveman cares about (more later).
-- **The paper** = the audit. Two people, Abdelrahman El Sayad and John. They read the code line by line and wrote down what it does and does not prove.
+- **The paper** = the audit. Two names on it, Abdelrahman El Sayad and John. They read the code line by line and wrote down what it does and does not prove.
 - **Caveman** = you, reading this.
 
 ---

@@ -3130,10 +3130,12 @@ the reasoning is unchanged and remains checkable.
 only: no finding, verdict, citation, count or quoted Lean term was modified. The edits are recorded
 here in the same append, so nothing is silently rewritten.
 
-**Considered and left.** The manuscript author byline (`MANUSCRIPT.tex:83`, its bibliography entry,
-the `CAVEMAN.md` intro, and the `Auditor:` field above) names two real people. That is attribution,
-which is the purpose of a byline, not an accidental disclosure; redacting it would remove a
-co-author's credit from a published document. That is the authors' decision, not a sanitising pass.
+**Considered and left.** The byline (`MANUSCRIPT.tex:83`, its bibliography entry, the `CAVEMAN.md`
+intro, and the `Auditor:` field above) carries two names: one human author, and `John`, the agent that
+produced this log. The agent name is a role label with no personal identity behind it, so there is
+nothing on that side to redact. The human name is a deliberate byline in a typeset document —
+attribution, not accidental disclosure — and removing it is the author's decision, not a sanitising
+pass.
 
 **Also checked, nothing found.** Credentials or key material of any kind; e-mail addresses; IP
 addresses; absolute home or system paths — every path in this log is repository-relative or
