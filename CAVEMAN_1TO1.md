@@ -79,7 +79,7 @@ Big cave. Lean 4. **641,332 lines**, **2,659 files**. People say "28.6 million l
 
 The cave is clean at the bottom: no `axiom`, no `native_decide`, no `unsafe`, no `partial def`, no `@[implemented_by]`, and no `sorry` you can reach from the proof roots. One module does carry a `sorry`, `ComparatorChallenges/NavierStokes.lean`, and it is unreachable: nothing under `NavierStokes/`, `Euler/`, the root `NavierStokes.lean` or `Euler.lean` imports it, and the module says so in its own header.
 
-The repo says nine outside checkers accepted it. We did not run them. Say that out loud.
+The repo says nine outside checkers accepted it. We ran one of them: Comparator, which checks that the answer proves the **same question** the challenge asks, and it says `Your solution is okay!` on both questions the repo asks — the flood one (E75) and the Euler one (E79). The other eight we did not run. Say that out loud.
 
 So the question is not "does it compile". The question is: **what does the compiled thing actually certify?**
 
@@ -211,7 +211,13 @@ And whole space → torus is a real scale change, not a word change. Time is str
 
 One word to watch: **support.** A periodic pattern that is not all zero cannot sit in a bounded box in all of space. The statement says instead: inside each box, the part that is not zero sits in a smaller box. That is honest torus talk, and the repo says it itself.
 
-What caveman did **not** do: print axioms for the torus theorems. Only the whole-space four got that. But the print is **in the source already**: `ComparatorSolution.lean` ends with `#print axioms` on both C and D, and `ComparatorChallenges/NavierStokes.json` names both theorems, allows only the three harmless stones, and asks for nanoda. That is a claim, not a receipt. Located, unrun (E72).
+What caveman did **not** do at first: print axioms for the torus theorems. Only the whole-space four got that. The print turned out to be **in the source already** (E72), and then it got run on a rented Linux box, on a clean copy, start to finish, no leftovers: build green, 9,580 jobs, and all **five** stamps came back with the same three harmless stones — `propext`, `Classical.choice`, `Quot.sound` — and **no** `sorryAx` (E73). That is now a receipt, not a claim.
+
+What caveman checked next: the **official** question-checker, Comparator. It exports the challenge and the answer against the same list of names, confirms both describe the same constants, and replays the answer in a fresh kernel. Green: `Lean default kernel accepts the solution`, `Your solution is okay!` (E75). Both theorems sit in that target list, so one pass covers whole space and torus together.
+
+And the second, independent rock got thrown: nanoda, written by different people in a different language, replayed the same exported proof and said `nanoda kernel accepts the solution`. Lean's own kernel then said `Lean default kernel accepts the solution`, and the run ended `Your solution is okay!` (E75 §7). Two kernels, one answer. That is a second opinion on the replay, not a second statement check: the comparison happened once, on the two exports.
+
+Then caveman checked the question itself, not just the answer. Clay's six-page statement, eleven numbered conditions, set beside the challenge file: every condition has a field, none is missing, none is softened — the equation, no bunching, the start from rest, the decay of the start and of the hand, smooth forever, bounded energy on the whole space, and for the box the repeating start, the hand that fades in time, and the repeating pressure that the paper's errata page adds. Two accents are named rather than assumed: smooth-on-the-closed-half-space is written as smooth-on-the-set, and "every derivative decays" is carried as the size of the whole derivative, which bounds each piece. That is E76. A spare corridor — `WaveInputs` and two endpoint helpers with no caller — is recorded in E77 so nobody mistakes it for the road.
 
 ---
 
@@ -668,7 +674,7 @@ That is the data and the conclusion of alternative **(C)** of the Clay statement
 
 ### 8.3 Scope and limitations
 
-The findings are by inspection of proof terms, binder sequences, and definitions. Kernel acceptance was reproduced separately, on Linux: `lake build NavierStokes` finished 9,580 jobs with exit 0 across 817 modules, and `#print axioms` on the four R3 theorems reports only `propext`, `Classical.choice`, `Quot.sound`. The pinned toolchain's `lake` aborts in `libmalloc` on current macOS, hence the Linux VM. That reproduces acceptance of the **terms**; it does not re-run the nine external checkers, and it does not check the statements.
+The findings are by inspection of proof terms, binder sequences, and definitions. Kernel acceptance was reproduced separately, on Linux: `lake build NavierStokes` finished 9,580 jobs with exit 0 across 817 modules, and `#print axioms` on the four R3 theorems reports only `propext`, `Classical.choice`, `Quot.sound`. The pinned toolchain's `lake` aborts in `libmalloc` on current macOS, hence the Linux VM; a later GitHub Actions run from a pristine clone repeated the build and printed five more footprints, the periodic theorem and its adapters among them (E73). That reproduces acceptance of the **terms**; it does not re-run the nine external checkers, and it does not check the statements.
 
 Independent kernel evidence exists for the artifact as a whole (nine external checkers are reported), but such evidence verifies **terms**, not **statements**; the statement-level caveats — zero datum, force-as-residual, similarity in `ν` — are exactly what kernel acceptance cannot test.
 
@@ -731,7 +737,7 @@ So nobody misquotes the cave. This paper does **not** claim, and its evidence do
 ## WHERE TO LOOK (the paper bibliography, in caveman)
 
 - **The repo itself**: OpenAI, `NavierStokesAndEuler`, commit `f9e8bc5`.
-- **This audit**: A. El Sayad and John, the audit log, entries E0–E72.
+- **This audit**: A. El Sayad and John, the audit log, entries E0–E80.
 - **Lean 4**: de Moura and Ullrich, CADE-28, 2021.
 - **Mathlib**: the Mathlib community, CPP 2020.
 - **Leray 1934**: the original weak-solution construction for viscous flow in all of space.
