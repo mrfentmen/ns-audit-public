@@ -479,10 +479,10 @@ Caveman respects a paper that lists its own weak spots.
 
 - **Findings not recompiled.** Every finding is from reading proof terms, binder order, and definitions.
 - **But the proof was.** On Linux: `lake build NavierStokes` finished 9,580 jobs, exit 0, 817 modules. The four whole-space theorems lean only on `propext`, `Classical.choice`, `Quot.sound`. On this Mac the build tool dies inside Apple's memory allocator, so the build ran in a Linux box. That checks **terms**, not **statements** — the findings above are still read, not machine-checked.
-- **Nine external checkers were reported by the repo, not re-run.** And even if they had been: external checking verifies **terms**, not **statements**. The statement-level objections (zero datum, force-as-leftover, similarity in ν) are exactly what kernel acceptance **cannot** test.
+- **Nine external checkers were reported by the repo. One of them was run, on both questions the repo asks — the flood one (E75) and the Euler one (E79).** Comparator takes the question the repo poses (the `sorry`-holed challenge file) and the answer, exports both, checks they are the same question, and replays the answer in a fresh kernel. It said `Your solution is okay!` (E75). The other eight were still not re-run. And even a passing check verifies **terms against that question**, not that the question is Clay's own: the statement-level objections (zero datum, force-as-leftover, similarity in ν) are exactly what no checker can test. For the Euler question the caveat is smaller (E80): that question **is** the repo's own, because the repo's index file names those two declarations as its Euler theorems, and the words the challenge uses are proved to say the same thing as the words the builder uses. For the flood question the caveat still bites, because the repo's index points at the repo's own statement, not at Clay's paper. Nobody has yet held the Euler question next to the Euler paper's Theorem 1.1 the way E76 held the flood question next to Clay's PDF.
 - **Two identities in §5 are the auditors' own** — the measure scaling and the critical weight `b*`. Not in the repo. Labelled as derived.
 - **One early log entry (E36) is provisional.** Call site and estimates checked; exact binder not opened. Later entries walked the same estimate chain from the other end (E67–E71) and found no assumed field, but they did not reopen that binder.
-- **Since this file was first written, the audit got further.** The smooth-force question is answered (E65–E66), the estimate chain is walked to its floor (E67–E71), the ring-world is audited (E70), and the print that would confirm its harmless stones is found in the source but never run (E72). What is left is one run on a rented machine, not one unread proof.
+- **Since this file was first written, the audit got further.** The smooth-force question is answered (E65–E66), the estimate chain is walked to its floor (E67–E71), the ring-world is audited (E70), and the print that confirms its harmless stones was found in the source (E72) and then actually run on a rented machine (E73). Nothing is left unread, and nothing is left unrun except the second rock (nanoda), which is a different tool.
 - **The monotonicity argument in §4 is not machine-checked.** It is a human claim about the scripts.
 - **One erratum was not read at first hand.** The pressure-periodicity attribution rests on the repo's reference and secondary descriptions. Correctly attributed, not independently verified.
 
@@ -860,7 +860,7 @@ Caveman: **A** — no hand, all goo safe. **B** — same, ring-world. **C** — 
 
 ---
 
-## 16. WHAT CHANGED AFTER CAVEMAN WROTE THIS (E65–E72)
+## 16. WHAT CHANGED AFTER CAVEMAN WROTE THIS (E65–E75)
 
 Caveman wrote this file first. Then the audit kept digging. Four things got better. Caveman writes them down so the two papers do not disagree.
 
@@ -880,10 +880,36 @@ Caveman: the floor is poured, not painted on. The numbers sitting on the floor a
 
 "The periodic corollary follows" used to be a sentence. Now it is read: same theorem, clock squished, box repeated, and the competitor class is even **bigger** (it asks for no energy bound at all), bridged to the official Comparator statement in both directions. One honest footnote: in a repeating box nothing can be compactly supported, so the file says "support inside the box" — and it says so out loud, in the header.
 
-### 16.4 The stone-print — found, not run (E72)
+### 16.4 The stone-print — found, then run (E72, E73)
 
-First paper said: the periodic axioms were never printed. Still true on this machine. But the print is **already in the source**: `ComparatorSolution.lean` ends with `#print axioms` on both C and D, and `ComparatorChallenges/NavierStokes.json` names both theorems, allows only the three harmless stones, and asks for nanoda — an independent rock. That is a claim, not a receipt. So: located, still unrun, and now a CI workflow would run it on a rented Linux box instead of this Mac.
+First paper said: the periodic axioms were never printed. Then the print was found **already in the source**: `ComparatorSolution.lean` ends with `#print axioms` on both C and D, and `ComparatorChallenges/NavierStokes.json` names both theorems and allows only the three harmless stones. That was a claim, not a receipt, and a CI workflow was written to run it on a rented Linux box instead of this Mac.
+
+Then it ran. Clean copy of the tree, nothing left over, 9,580 jobs, green. All five stamps came back the same — `propext`, `Classical.choice`, `Quot.sound` — and no `sorryAx` anywhere (E73). The three stones are the ones the config allows, so nothing had to be waved through. Caveman's receipt is in the artifact called `kernel-check-logs`.
+
+Then the **official** question-checker ran, and it is a different animal from `#print axioms`. Comparator takes the question the repo poses (`ComparatorChallenges/NavierStokes.lean`, the one with `sorry` holes) and the answer (`ComparatorSolution`), exports both against the same list of names, checks they describe the same statement, and replays the answer in a clean kernel. It said `Lean default kernel accepts the solution` and `Your solution is okay!` (E75). Both theorems are in that list, so one pass covers the whole-space and the torus question at once.
+
+Why it took so long to hear that: caveman had wrapped the runner in a pipe nobody drained. The tool was shouting into a blocked cave for 210 minutes, then 355. Nothing was slow. Same work, once the pipe was fixed: **7 minutes** (E74, E75).
+
+And the **second** rock got thrown too. Its own step, its own log, and a checker built by other people in another language: nanoda replayed the same exported proof and said `nanoda kernel accepts the solution`. Then Lean's own kernel said `Lean default kernel accepts the solution`, then `Your solution is okay!` (E75 §7). Two kernels, different code, same answer.
+
+### 16.5 The question itself got checked (E76, E77)
+
+Comparator proved the answer matches **the question the repo asks**. It cannot prove the repo asks **Clay's** question. So caveman took Clay's six-page paper, downloaded it, put it next to the file, and went clause by clause.
+
+Eleven numbered conditions. Every one has a home in the Lean file. Not one is missing, not one is softened: same equation, same no-bunching, same start-from-rest, same "decay faster than any polynomial" for the start and for the hand, same bounded energy on all of space, same smooth-forever, same repeating box, same hand that fades in time, same repeating pressure — and that pressure line is on the paper's own errata page, and the file has it.
+
+Two spots where the file says the same thing in a different accent: "smooth on the closed half-space" is written as smooth-on-the-set, and "every derivative decays" is written as the size of the whole derivative, which is at least as big as any single piece, with the free constant soaking up the difference. Both are the honest reading, and both are written down now instead of assumed (E76).
+
+Caveman also found a corridor nobody walks: `WaveInputs` and the two endpoint helpers that feed it have no caller anywhere. Not a hole — a spare corridor. Written down so the next reader does not think the proof leans on those eight fields (E77).
 
 ---
 
-*Source: `MANUSCRIPT.tex` and `PHASE2-FINDINGS.md`, at commit `f9e8bc5`, plus the audit log through E72. If this file and the paper disagree, the paper is right and caveman is wrong.*
+### 16.6 The Euler question got the same treatment (E79)
+
+Everything above checked the flood question. The repo asks a second one, on the **Euler** side: no stickiness, no hand, and the claim is that a smooth start can come apart in finite time. That question has its own challenge file, its own two `sorry` holes, and its own answer — and nobody had run it. So it ran.
+
+Cost first, because caveman had no idea: the Euler tower had to be built from nothing on the machine, **10,603 jobs, 50 minutes**. Then the same tent, the same carve-out, the same two stones: Comparator said `Lean default kernel accepts the solution`, nanoda said `nanoda kernel accepts the solution`, and the run ended `Your solution is okay!` on both. The two Euler stamps — the plain break, and the sharp one that names the exact moment the thing tears — depend on **only** the three allowed stones and no `sorryAx`.
+
+What that means in caveman: the two Euler answers do prove the two Euler questions, and two different brains agree. What it does **not** mean: caveman read **zero** lines of the Euler proof's inside. Not one estimate, not one constant. The Euler side is now checked at the door and at the judge, and nowhere else. Said plain so it cannot be read as more.
+
+*Source: `MANUSCRIPT.tex` and `PHASE2-FINDINGS.md`, at commit `f9e8bc5`, plus the audit log through E79. If this file and the paper disagree, the paper is right and caveman is wrong.*

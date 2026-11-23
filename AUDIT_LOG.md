@@ -3516,7 +3516,7 @@ E69's conclusion now rests on the body, not on a signature: the new invariant is
 
 ---
 
-## E72 — The periodic axiom question is already posed in the source, in execable form (2026-11-21)
+## E72 — The periodic axiom question is already posed in the source, in executable form (2026-11-21)
 
 *Reading only; no build. Refines the framing of E70 §5 without changing its conclusion.*
 
@@ -3561,3 +3561,528 @@ Until it is run, the correct sentence in the manuscript and README remains "not 
 **Verdict.** E70's empirical gap is smaller than recorded and precisely located: the command is in `ComparatorSolution.lean`, the acceptance condition is in `ComparatorChallenges/NavierStokes.json`, and the only missing thing is a run on a machine that can hold the oleans. No claim about the periodic axiom footprint is upgraded by this entry.
 
 *Log only. No Lean declaration is contradicted by this entry; every claim above is a `path:line` reading, not a recompilation.*
+
+---
+
+## E73 — The periodic axiom print, executed: (D)'s footprint is the permitted set (2026-11-22)
+
+*Execution, not reading. This is the first entry whose evidence is a kernel run rather than a `path:line` reading. It closes the gap E70 §5 recorded and E72 §5 localized.*
+
+### 1. What was run
+
+`.github/workflows/kernel-check.yml` on a GitHub Actions `ubuntu-24.04` runner, from a pristine clone of upstream: no vendored code, no local state, no reused oleans.
+
+| item | value |
+|---|---|
+| run | `44987195620`, attempt 1, head `21f174b` of this repository |
+| upstream | `openai/NavierStokesAndEuler` at `f9e8bc5` |
+| toolchain | `leanprover/lean4:v4.34.0-rc2`, installed by elan |
+| started / completed | `04:56:18Z` / `05:28:55Z` (32 min 37 s wall) |
+| build | `lake build NavierStokes`, 9,580 jobs, exit 0, "Build completed successfully", 817 modules, 28 min 35 s |
+| axioms step | exit 0, 4 s |
+| artifact | `kernel-check-logs` (11,501 B): `build.log` (820 lines), `axioms.log` (7 lines), `upstream/lake-manifest.json` |
+| cache | `lake-build-ubuntu-f9e8bc5-v1`, 372,015,715 B (0.35 GiB), saved post-job; restore was a miss on this first run |
+
+Dependency closure actually used, from the uploaded manifest: `mathlib 85e3a25e`, `Comparator 19e111e2`, `lean4export cacf989b`, `plausible d9598f07`, `LeanSearchClient ba67e212`, `importGraph d8823026`, `proofwidgets a8acbfd8`, `aesop 18889deb`, `Qq 507746ab`, `batteries d54dddc5`, `Cli ab3a82db`. Nothing else is in the build, and the step that clones upstream pins the commit explicitly, so the audited tree is the audited tree.
+
+### 2. The answer
+
+`axioms.log`, verbatim, all five declarations:
+
+```
+'NavierStokes.Comparator.navier_stokes_breakdown_R3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NavierStokes.Comparator.navier_stokes_breakdown_periodic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NavierStokes.PeriodicPaper.periodic_corollary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NavierStokes.ComparatorBridge.option_D_of_paper_candidate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NavierStokes.ComparatorBridge.periodicPaperSolution_of_comparator' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+```
+
+Three things follow, each narrower than it looks:
+
+1. **No `sorryAx`.** A `sorry` anywhere in the transitive proof term is listed by name in this output. It is absent from all five.
+2. **No axiom outside the permitted set.** The printed set is `ComparatorChallenges/NavierStokes.json`'s `permitted_axioms` member for member. The configuration would have rejected anything else; this run shows there was nothing else to reject.
+3. **(D) now stands where (C) stands.** E70 recorded (D)'s footprint as inferred, E72 found the command, E73 executes it. The inference was right, which is the least interesting part: what changed is that the claim is now a receipt.
+
+### 3. The same run confirms upstream's own self-report
+
+`NavierStokes/ComparatorSolution.lean` ends with two literal `#print axioms` commands (E72 §2). Building that module elaborates them, so `build.log` carries upstream's own answer as `info:` lines, independent of the probe file:
+
+```
+info: NavierStokes/ComparatorSolution.lean:31:0: 'NavierStokes.Comparator.navier_stokes_breakdown_R3' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: NavierStokes/ComparatorSolution.lean:32:0: 'NavierStokes.Comparator.navier_stokes_breakdown_periodic' depends on axioms: [propext, Classical.choice, Quot.sound]
+```
+
+Two lines of the same run agree. Neither is an external checker.
+
+### 4. What this does not establish
+
+- **No independent kernel.** `enable_nanoda: true` asks Comparator to re-check the exported proof term in a second implementation. This workflow builds and prints footprints; it does not run Comparator. The nanoda re-check remains a request, not a receipt — E72 §4 is unchanged by this entry, and it is now the only empirical item left on the Navier--Stokes side. *(Superseded: run `45119134981` obtained that receipt on both kernels; see E75 §7.)*
+- **No statement review.** A footprint is a fact about the proof term. It says nothing about whether the encoded statement is the Clay statement. §3 of the manuscript is about exactly that gap; this entry does not narrow it.
+- **No finding is upgraded.** Every finding of E0–E72 comes from reading. This run confirms that the terms elaborate under the printed axiom set; it does not confirm that any estimate inside them is true.
+- **The Euler development was not built.** The workflow targets `NavierStokes` only.
+- **`build.log` is a job log, not a transcript of every declaration.** It records 817 module builds and 9,580 jobs; it does not re-state the source of each.
+
+### 5. Cost, and what the cache bought
+
+Public repository, so the run draws no private minutes; the only budget that mattered is the 300-minute job timeout, and the run used 32 of them. Of the 32 min 37 s, 28 min 35 s is the compile and 242 s is overhead (disk cleanup 133 s, mathlib cache 86 s, clone 2 s, elan 1 s, setup 2 s, axiom step 4 s, upload and post-job 9 s). `.lake/build` for this project is 0.35 GiB, which fits the per-repository cache limit with room to spare: the earlier concern that a whole-`.lake` cache would exceed 10 GB was correct, and caching `.lake/build` only was the fix. A second run should restore that cache in seconds and land near 5 minutes.
+
+**Verdict.** (D)'s axiom footprint is no longer inferred. It was printed on a clean clone at `f9e8bc5`, together with its paper corollary and both adapters, and it is the permitted set with no `sorryAx`. What remains empirical for this development is the external Comparator/nanoda re-check — a different tool answering a different question — and what remains at statement level is untouched by any of it.
+
+*Execution evidence: run `44987195620`, artifact `kernel-check-logs`. The findings of E0–E72 remain textual; this entry does not re-derive any of them.*
+
+---
+
+## E74 — The Comparator log was empty, and the emptiness was our wrapper (2026-11-23)
+
+*Correction entry. It withdraws a conclusion drawn on 2026-11-22 from a log that could not have contained the evidence, and it replaces it with the capture fix.*
+
+### 1. What was recovered
+
+Both Comparator attempts finished and both uploaded artifacts, so the question "how far did it get" had an answer waiting:
+
+| run | head | outcome | comparator step | artifact | comparator output |
+|---|---|---|---|---|---|
+| `44999798334` | `f249c4d` | cancelled at job cap | 354.8 min | `comparator-check-logs` | 2 lines |
+| `45013487446` | `330caa8` | step timeout | 210.2 min | `cmp-builtin-kernel` | 2 lines |
+
+The two lines, verbatim and identical in both:
+
+```
+Running as unit: run-u2.service; invocation ID: a564b14596fd440db16865944ccf96ea
+Press ^] three times within 1s to disconnect TTY.
+```
+
+Both lines are `systemd-run`'s own. Neither is Comparator's.
+
+### 2. Why that is a capture failure and not a slow phase
+
+`Comparator.compareIt` (`Main.lean:295–309` at `19e111e2`, the rev in the lake manifest) is:
+
+```
+safeLakeBuild challengeModule   ->  IO.println s!"Building {target}"   (Main.lean:115)
+safeExport challengeModule      ->  IO.println s!"Exporting {decls}…"  (Main.lean:135)
+safeLakeBuild solutionModule    ->  "Building …"                        (:115)
+safeExport solutionModule       ->  "Exporting …"                       (:135)
+verifyMatch                     ->  "Running Lean default kernel …"     (:212)
+                                    "Lean default kernel accepts …"     (:222)
+IO.println "Your solution is okay!"                                     (:309)
+```
+
+`Building {target}` is printed **before** `runSandBoxed` spawns `lake build`. Nothing expensive precedes it. A process that ran for 210 minutes without emitting it did not reach the first statement of `compareIt`, or its stdout never reached the `tee`. The second is the only one consistent with a 210-minute wall time.
+
+The first version of the workflow wrapped the run in `systemd-run --user --pty`, on the strength of a probe (`systemd-run --user --pty -- true`) that succeeded. The probe asked whether the unit *starts*. It never asked whether a child's stdout comes back through the PTY relay into a pipe, and with the runner's stdout being a pipe it does not.
+
+### 3. What is withdrawn
+
+- **"Comparator needs more than 355 minutes."** Not established. 355 minutes elapsed, and no observation of Comparator's progress exists in either run. Whether the process was working, waiting, or blocked at startup is unknown.
+- **"It does not fit the platform ceiling."** Same defect: it rested on elapsed time with no captured evidence of what the time was spent on.
+- **"The sandbox rebuild of the challenge is not the cost."** This one survives, but on different grounds: the challenge module pre-built outside the sandbox in 0.1 min (`ComparatorChallenges.NavierStokes`, 8,763 jobs, "Built … (4.4s)"), with two expected `sorry` warnings on the challenge's own statement holes.
+
+No entry of E0–E73 depended on these, and none is affected. The withdrawal is confined to the machine-time attribution.
+
+### 4. What was changed
+
+`.github/workflows/comparator-check.yml`, this repository:
+
+1. `--pty` → `--pipe` for both wrapped invocations, which is the flag that connects a child's stdout to the caller's redirected stdout.
+2. The wrapper is no longer trusted on the strength of a start probe. It must echo `WRAPPER-RELAY-OK` back through the same relay; if it does not, the run proceeds unwrapped and the log says so, rather than dying silently behind a wrapper that eats output.
+3. A five-minute heartbeat writes `date`, captured byte count, and live lean/lake process count into the same log. A silent child and a dead child are distinguishable in the artifact from now on.
+4. The builtin step cap rises from 210 to 300 min, inside the 360-min job cap.
+
+### 5. What would count as a verdict
+
+Either of two strings from `Main.lean`, and nothing else:
+
+- `Your solution is okay!` (`:309`) — the challenge and the solution export to the same statement, the builtin kernel replayed the solution in a fresh environment, the quotient post-check passed, and no axiom outside `permitted_axioms` was used.
+- `Lean default kernel rejects the solution` (`:224`) or `… kernel rejected the solution` (`:198`) — a defect, with the failing export attached.
+
+Absence of both, with heartbeats present, means the run was still working when it was cut. Absence of both with no heartbeats means the capture broke again.
+
+### 6. What this entry does not establish
+
+- **No verdict.** The Comparator check has still not produced one. E73's axiom footprint stands on its own, and it is not this check: a footprint is what the proof term names, not whether the term inhabits the statement the challenge poses.
+- **The cause is inferred, not isolated.** `--pipe` plus a verified relay is the fix for the observed symptom; it has not yet been observed working on this project's config. The next run's first screen decides it.
+- **Nothing mathematical changes.** No fidelity finding is upgraded or downgraded by a capture bug.
+
+*Evidence: artifacts `comparator-check-logs` (run `44999798334`), `cmp-builtin-kernel` and `cmp-verdict-summary` (run `45013487446`); `leanprover/comparator` `Main.lean` at `19e111e2`. Superseded claims are named in §3 rather than deleted.*
+
+---
+
+## E75 — The Comparator check executes and passes: `Your solution is okay!` (2026-11-23)
+
+*Execution evidence. This is the check E73 explicitly did not perform and E74 left unexecuted. It closes the last empirical item on the whole-space side.*
+
+### 1. What was run
+
+`.github/workflows/comparator-check.yml` at `ec1ba19`, the version described in E74 §4.
+
+| item | value |
+|---|---|
+| run | `45119134981`, attempt 1, `workflow_dispatch` |
+| upstream | `openai/NavierStokesAndEuler` at `f9e8bc5` |
+| Comparator | `19e111e2` (`leanprover/comparator`, `v4.34.0-rc2`) |
+| toolchain | `leanprover/lean4:v4.34.0-rc2` on `ubuntu-24.04` |
+| started / comparator step | `05:39:19Z` / `05:44:40Z` |
+| comparator step duration | **7.3 min** (300-min cap, 360-min job cap) |
+| artifact | `cmp-builtin-kernel` (824 B), `comparator-builtin.log`, 20 lines |
+| config | `ComparatorChallenges/NavierStokes.json` with `enable_nanoda` stripped: builtin kernel only |
+
+The pre-comparator path cost 5.4 min, almost all of it disk cleanup and cache restore; `lake build NavierStokes` itself was 0.1 min off the cache.
+
+### 2. The log, in order
+
+```
+Building ComparatorChallenges.NavierStokes
+⚠ [8763/8763] Replayed ComparatorChallenges.NavierStokes
+warning: ComparatorChallenges/NavierStokes.lean:273:8: declaration uses `sorry`
+warning: ComparatorChallenges/NavierStokes.lean:280:8: declaration uses `sorry`
+Build completed successfully (8763 jobs).
+Exporting #[Nat, String, String.mk, Char, Quot, Quot.mk, Quot.lift, Quot.ind,
+  NavierStokes.Comparator.navier_stokes_breakdown_R3,
+  NavierStokes.Comparator.navier_stokes_breakdown_periodic,
+  propext, Quot.sound, Classical.choice, … eagerReduce] from ComparatorChallenges.NavierStokes
+Building NavierStokes.ComparatorSolution
+ℹ [9371/9371] Replayed NavierStokes.ComparatorSolution
+info: …:31:0: '…navier_stokes_breakdown_R3' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: …:32:0: '…navier_stokes_breakdown_periodic' depends on axioms: [propext, Classical.choice, Quot.sound]
+Build completed successfully (9371 jobs).
+Exporting #[… same 32 targets …] from NavierStokes.ComparatorSolution
+Running Lean default kernel on solution.
+heartbeat 05:49:40Z log_bytes=2479 lean_procs=2
+Lean default kernel accepts the solution
+Your solution is okay!
+```
+
+Both theorems are in the export target list, so a single pass covers (C)'s and (D)'s statements.
+
+### 3. What the string means
+
+`Your solution is okay!` is printed by `compareIt` after four things have happened (`Main.lean:295–309`):
+
+1. the challenge module and the solution module were each built inside the landrun sandbox;
+2. both were exported by `lean4export` against the *same* 32-name target list, so the two exports describe the same constants;
+3. `verifyMatch` compared them, and an unmatched constant or a differing type would have thrown before this line;
+4. the solution export was replayed from scratch in a fresh `Lean.mkEmptyEnvironment` kernel, which printed `Lean default kernel accepts the solution`, and the `Quot`/`Quot.mk`/`Quot.lift`/`Quot.ind` post-check passed.
+
+So the statement `ComparatorChallenges/NavierStokes.lean` poses and the statement `NavierStokes.ComparatorSolution` proves are the same statement, under the permitted axiom set, checked by a kernel that had never seen the solution's environment.
+
+The two `sorry` warnings are the challenge's own statement holes: the challenge *asks* the question with `sorry` where the theorem is asserted (`:273`, `:280`). They are not in the solution export, which is separately reported clean by E73.
+
+### 4. E74's open question, now answered
+
+E74 §6 said the cause of the silent 210- and 355-minute runs was inferred, not isolated. It is now isolated:
+
+| run | wrapper | Duration | Result |
+|---|---|---|---|
+| `44999798334` | `systemd-run --pty` | 354.8 min, cancelled | no comparator output, no verdict |
+| `45013487446` | `systemd-run --pty` | 210.2 min, step timeout | no comparator output, no verdict |
+| `45119134981` | `--pipe`, relay self-tested | **7.3 min** | verdict |
+
+The same work, on the same cached build, finishes in seven minutes. The wrapper was not merely hiding output: with stdout a pipe, `--pty` hands the child a PTY whose buffer nobody drains, so the child blocks on its first few KB of writes. Both long runs were deadlocked, not slow. E74 §3 withdrew the "too slow for the platform" inference; this entry shows why it was wrong, not just that it was unsupported.
+
+### 5. Caveats that travel with the pass
+
+- **Builtin kernel only.** `enable_nanoda` was stripped so the statement check would not depend on a second kernel having compiled. `Comparator (nanoda as second kernel)` runs as a separate step of the same workflow with `continue-on-error`, and §7 records what it returned: it passed, so a second kernel did re-check the replay. The statement comparison is decided above, and it is decided once.
+- **The sandbox was weaker than documented.** `landrun` logged, six times: `kernel supports Landlock ABI v8, so these default restrictions are not enforced: pathname UNIX socket connections (ABI v9), UDP bind/connect/send (ABI v10)`. The run therefore executed with fewer syscall restrictions than Comparator's README targets. This is a property of the runner's kernel, not of the change in E74, and it affects *isolation*, not the soundness of the comparison: a compromised sandbox would let code escape, not make a mismatch compare equal.
+- **Statement level is untouched.** Comparator answers "does this solution prove the statement this challenge poses". It does not answer "is the challenge statement the Clay statement". That remains the manuscript's §3 question, and it is a judgement about the encoded definition of solution, force and blow-up, not something a kernel decides.
+- **No estimate is reviewed.** Nothing here bears on the constants or the anisotropic weights. Every finding of E0–E72 stands exactly as it did.
+- **Upstream's project is still larger than this check.** Only the whole-space forced Navier–Stokes config was run; `ComparatorChallenges/Euler.json` was not.
+
+### 6. Where this leaves the audit
+
+E73 established the proof term's axiom footprint. E75 establishes that the term proves the challenge's statement. Together those are the two things the kernel and Comparator can be asked, and both have now been asked and answered on a clean clone at `f9e8bc5`.
+
+What remains is what no machine can settle: whether the encoded statement is the Clay statement (manuscript §3), and whether the estimates inside the proof are the right ones (the constants and weights of findings 1 and 2, which are human readings of the source).
+
+### 7. Addendum — the nanoda second kernel, executed
+
+The same run's step 17 (`Comparator (nanoda as second kernel)`, started `05:51:47Z`) finished green; the job completed `06:02:09Z`, about 23 minutes wall for the whole workflow. Its artifact is `cmp-nanoda-kernel` (807 B, 22 lines).
+
+It differs from §2 in exactly one place, and the difference is the point:
+
+```
+Running nanoda kernel on solution
+nanoda kernel accepts the solution
+Running Lean default kernel on solution.
+Lean default kernel accepts the solution
+Your solution is okay!
+```
+
+`runExternalKernel` is consulted before `runBuiltinKernel` (`Main.lean:290–291`), so nanoda's verdict came first and the builtin replay second; either rejection would have thrown before the final line. This invocation used upstream's own config with `enable_nanoda` left in place, not the stripped variant of §1.
+
+What this adds: the exported proof was re-checked by a second implementation (`nanoda_lib` 0.4.32, Rust, built from `0da9f98f`), which does not share Lean's kernel. What it does not add: a second *statement* comparison. `verifyMatch` ran once, on the two exports; both kernels are checking the same solution export afterwards.
+
+The landrun caveat of §5 applies unchanged: `kernel supports Landlock ABI v8` on all six sandbox invocations of this run, so the ABI v9 and v10 restrictions (pathname UNIX sockets, UDP) were not enforced.
+
+*Evidence: run `45119134981`; artifacts `cmp-builtin-kernel` (824 B, 20 lines), `cmp-nanoda-kernel` (807 B, 22 lines), `cmp-verdict-summary` (1,040 B). Supersedes the status statements in E74 §5 and the README's pre-verdict wording; E74's withdrawal of the timing inference stands and is now explained rather than merely retracted.*
+
+---
+
+## E76 — The Comparator statement against Fefferman's text, clause by clause (2026-11-23)
+
+*Reading entry. This closes the question E75 §5 and manuscript §3 left to a human: whether the statement Comparator compared is the statement Clay poses. No build, no runner.*
+
+### 1. What was compared
+
+| item | value |
+|---|---|
+| Clay text | C. L. Fefferman, *Existence and Smoothness of the Navier–Stokes Equation*, 6 pp., with the appended **Errata** page; `claymath.org/wp-content/uploads/2022/06/navierstokes.pdf` |
+| fetched | 2026-11-23; SHA-256 `c1b5f27b1a64705cfaf1afceea513db5deedca8a18ca56ab32e7f86445a06d0c` |
+| encoded statement | `ComparatorChallenges/NavierStokes.lean:273` for (C), `:280` for (D) |
+| solution-side copy | `NavierStokes/ComparatorDefinitions.lean` |
+| why the two copies are one statement | Comparator's `verifyMatch` compared the two exports and passed (E75 §2–§3); the copies are identical by machine check, not by inspection |
+| alternatives in scope | (C) whole space, (D) torus. (A) and (B) are not encoded in this challenge, and this entry says nothing about them |
+
+Fefferman's (C), verbatim:
+
+> Take ν > 0 and n = 3. Then there exist a smooth, divergence-free vector field u°(x) on R³ and a smooth f(x,t) on R³ × [0,∞), satisfying (4), (5), for which there exist no solutions (p,u) of (1), (2), (3), (6), (7) on R³ × [0,∞).
+
+and (D):
+
+> Take ν > 0 and n = 3. Then there exist a smooth, divergence-free vector field u°(x) on R³ and a smooth f(x,t) on R³ × [0,∞), satisfying (8), (9), for which there exist no solutions (p,u) of (1), (2), (3), (10), (11) on R³ × [0,∞).
+
+### 2. Every clause, and its home in the file
+
+Line numbers are into `f9e8bc5`.
+
+| Clay | text | Lean field | verdict |
+|---|---|---|---|
+| (1) | `∂ₜuᵢ + Σⱼ uⱼ∂uᵢ/∂xⱼ = νΔuᵢ − ∂p/∂xᵢ + fᵢ` on `Rⁿ × [0,∞)` | `NavierStokesExistenceAndSmoothness.navier_stokes`, `:222` | same equation with the sides rearranged; `fderiv ℝ (v · t) x (v x t)` is `(v·∇)v`, `Δ` is the spatial Laplacian, `gradient` is the Fréchet gradient |
+| (2) | `div u = 0` on `Rⁿ × [0,∞)` | `.div_free`, `:227` | trace of the Fréchet derivative, the standard coordinate sum |
+| (3) | `u(x,0) = u°(x)` | `.initial_condition`, `:229` | literal |
+| (4) | `|∂ˣᵅ u°(x)| ≤ C_{αK}(1+|x|)^{−K}` for all `α`, `K` | `InitialVelocityConditionDecay.decay`, `:155` | all total orders `m`, all real `K`, witness `C` per pair; operator norm of the iterated derivative, see §3(b) |
+| (5) | `|∂ˣᵅ∂ₜᵐ f| ≤ C_{αmK}(1+|x|+t)^{−K}` on `Rⁿ × [0,∞)` | `ForceConditionDecay.decay`, `:190` | same denominator, same universal quantifiers, derivative within the half-space |
+| (6) | `p, u ∈ C^∞(Rⁿ × [0,∞))` | `.velocity_smooth`, `.pressure_smooth`, `:232`, `:235` | `ContDiffOn ℝ ∞` on `univ ×ˢ Ici 0` |
+| (7) | `∫|u(x,t)|² dx < C` for all `t ≥ 0` | `.integrable`, `:250` and `.globally_bounded_energy`, `:253` | `MemLp` plus one existential `E` beating every time; see §3(c) |
+| (8) | `u°(x+eⱼ) = u°(x)`, `f(x+eⱼ,t) = f(x,t)` | `InitialVelocityConditionPeriodic`, `:164`; `ForceConditionPeriodic.isOnePeriodic`, `:202` | periodicity of datum and force, for `t ≥ 0` |
+| (9) | `|∂ˣᵅ∂ₜᵐ f| ≤ C(1+|t|)^{−K}` | `ForceConditionPeriodic.decay`, `:204` | the denominator has no `‖x‖`, exactly as Clay's does not |
+| (10) | `u(x,t) = u(x+eⱼ,t)` on `R³ × [0,∞)` | `.isOnePeriodic_velocity`, `:267` | literal |
+| (11) | `p, u ∈ C^∞(Rⁿ × [0,∞))`, periodic case | inherited smoothness, plus `.isOnePeriodic_pressure`, `:269` | the pressure clause comes from the errata, §4 |
+
+The quantifier structure matches too: Clay's "Take ν > 0 … then there exist u°, f … for which there exist no solutions" is
+`(nu : ℝ) (hnu : nu > 0) : ∃ u₀ f, condition u₀ ∧ condition f ∧ ¬ ∃ v p, solution ν u₀ f v p`.
+
+### 3. Four representational choices, and why none changes the claim
+
+**(a) The time derivative at `t = 0`.** Clay writes the equation on `t ≥ 0`, so at the initial time the derivative can only be one-sided. The encoding uses `derivWithin (v x ·) (Set.Ici 0)`, which is that one-sided derivative at `0` and the ordinary one for `t > 0`. Matching, not strengthening: the PDF's domain is closed for the same reason.
+
+**(b) Multi-index bounds as operator norms.** Clay bounds each `|∂ˣᵅ u|` separately. The encoding bounds `‖iteratedFDeriv ℝ m u x‖` for every total order `m`. Every `|∂ˣᵅ u|` with `|α| = m` is dominated by that norm, and conversely a bound for every `|α| ≤ m` gives the operator-norm bound with a constant that is a finite sum of the components — absorbed by the existential `C`, which is chosen per `(m,K)`. The two conditions are equivalent, not merely similar.
+
+**(c) Energy.** Clay's (7) is one constant `C` beating every time. The encoding asks `∃ E, ∀ t ≥ 0, ∫‖v(x,t)‖² dx < E`, and separately `MemLp (‖v · t‖) 2` at each time. The `MemLp` field is not decoration: the Bochner integral is totalized, so without it a non-integrable function would have "integral 0" and could satisfy the bound by junk. With it, the pair says exactly what (7) says — the integral exists at every time and one number bounds it.
+
+**(d) (D) has no energy condition, and neither does the encoding.** Clay's (D) asks for no solution of (1), (2), (3), (10), (11); (7) is absent. The periodic structure adds only periodicity to the base solution structure, and the base structure carries no energy field. This is the asymmetry E70 relies on — the periodic competitors are a strictly larger class — and it is in the text, not an artefact of the encoding.
+
+### 4. The errata
+
+The PDF's appended errata page says, first:
+
+> The further condition p(x + eⱼ,t) = p(x,t) should be made explicit in Eqn (8).
+
+That is honoured: `isOnePeriodic_pressure` is a field of the periodic solution structure, and the challenge's header cites the errata by name. The second erratum replaces "Eqn (10)" with a weak-form identity (integrating against a test function θ). That numbering refers to the weak-solution discussion later in the paper, not to the pointwise periodicity clause in the four alternatives; (C) and (D) are stated pointwise and use the strong form. Nothing in the prize alternatives consumes it, so its absence is correct rather than an omission. Recorded here because the errata page and the numbered list disagree about what "(10)" means.
+
+### 5. Verdict
+
+No clause of (C) or (D) is missing, weakened, or strengthened in a way that changes what the alternative claims. The judgement calls that remain are reading conventions, and both are named in §3: `C^∞` on the closed half-space read as `ContDiffOn` on that set, and the multi-index bounds read as iterated-operator-norm bounds. On those readings — the standard ones — the statement Comparator passed is the statement Clay poses for (C) and (D).
+
+What this does not do: it does not audit (A), (B), the Euler challenge, or any estimate inside the proof. It converts "the encoding might not be the Clay statement" from an open objection into a checked clause list, which is the limit of what reading can settle.
+
+*Evidence: the PDF named in §1 at the stated digest, read in full including the errata page; line numbers into `f9e8bc5`; E75 §2–§3 for the machine-checked identity of the challenge copy and the solution copy. Supersedes the "remains outside this audit" phrasing in the README's Scope section and in E75 §5.*
+
+---
+
+## E77 — The `WaveInputs` branch is an unused alternate (2026-11-23)
+
+*Reading entry. Promotes `LEADS.md` §3 from working notes to the log, so a later reader does not mistake a spare corridor for the road.*
+
+`ActualStageEstimates.WaveInputs` (`ActualStageEstimates.lean:171`) is a structure of eight exponent and shift fields. It is consumed only by `stageEstimates_of_representations` (`:347`) and its two wrappers (`:197`, `:276`). The only producer of a `WaveInputs` value is `ActualEndpointInputs.endpointInputs_of_run` (`ActualEndpointInputs.lean:218`); `actual_stage_endpoints` (`:160`) is its sibling. Neither has a caller anywhere in the tree, and the field `particularPotential_exponent` occurs only at its declaration and at its use.
+
+The assembly does not go through that branch. `ActualCandidateAssembly.lean:1094` calls `GluedStageEstimates.actualStageEstimates` (`:684`), whose hypotheses are discharged by `current_potential_bound` and `current_pressure_bound` from actual cycle data. The eight `WaveInputs` fields are therefore not assumptions the proof leans on; they belong to an alternate route with no construction site.
+
+Same status for `actual_stage_endpoints` and `endpointInputs_of_run`: definitions without callers. A `grep` that finds hypotheses in them is not finding a gap. E67–E71 trace the route that is used, and E69 shows the invariant that route consumes is preserved by construction.
+
+*Evidence: `f9e8bc5`, `NavierStokes/ActualStageEstimates.lean`, `NavierStokes/ActualEndpointInputs.lean`, `NavierStokes/ActualCandidateAssembly.lean`, `NavierStokes/GluedStageEstimates.lean`; `LEADS.md` §3 (working notes, 2026-11-21).*
+
+---
+
+## E78 — The manuscript typesets, and the first attempt exposed a font gap (2026-11-23)
+
+*Execution evidence. `MANUSCRIPT.tex` had never been compiled in this repository's history: there is no TeX installation on the machine it was written on, and installing one is a multi-gigabyte download. The paper asks for LuaLaTeX because its Lean listings are quoted with their Unicode.*
+
+### 1. Two runs
+
+| run | source | result | pages | bytes | missing glyphs |
+|---|---|---|---|---|---|
+| `45127159922` | `e515e89` | success | 25 | 358,372 | **45** |
+| `45127609292` | `40fdaf9` | success | 25 | 376,181 | **0** |
+| `45145721571` | `c57d63f` | success | 25 | 377,204 | **0** |
+
+The first run is green by exit status and wrong by content. `lmmono9-regular` has no ∀ (U+2200), ∃, ℝ, ν or ∧, so every Lean listing quoting one rendered a blank: forty-five `Missing character` warnings, no LaTeX error, exit 0. That is why the log was read rather than the tick. The `literate` table already mapped ∀/∃/ℝ/∧ to math for `listings`, but `\ct{...}` is `\texttt`, which goes through the text font and never consults those mappings; ν was absent from the table as well.
+
+### 2. The fix
+
+`40fdaf9` loads `fontspec`, sets the monospace font to DejaVu Sans Mono with FreeMono as a fallback selected by `\IfFontExistsTF`, adds ν to the literate table, and sets `\emergencystretch` for the widest lines. The re-run reports **zero** missing characters.
+
+### 3. What this does and does not establish
+
+- Establishes: the paper compiles under the engine it names, on a clean checkout, and every Unicode symbol in its Lean quotations reaches the page.
+- Does not establish: that any line of the mathematics is correct. Typesetting is not checking.
+- Remaining typographic noise: 33 overfull hboxes in the first run, 23 in the fixed one, plus 8 underfull. Zero `LaTeX Warning` lines in both. Cosmetic; not chased further.
+
+The third run rebuilds after the E79 sync, which lengthened the abstract by six lines and the scope paragraph by seven. Same 25 pages, same zero missing characters, zero `LaTeX Warning` lines, 23 overfull and 8 underfull boxes — the typographic noise did not move either. The committed `MANUSCRIPT.pdf` is that run's artifact.
+
+`MANUSCRIPT.pdf` is committed beside the source, and `typeset.yml` reproduces it. The workflow is manual only: a red build of the paper must not block anything else.
+
+*Evidence: runs `45127159922` and `45127609292`, artifact `manuscript-pdf`; commit `40fdaf9`.*
+
+---
+
+## E79 — The Euler challenge, executed: both kernels accept both singularity theorems (2026-11-23)
+
+*Execution evidence. E76 audited the encoded statement for Navier–Stokes alternatives (C) and (D) and said in terms that it did not touch the Euler challenge. This entry runs that challenge — the same procedure as E74–E75 with the `Euler` library in place of `NavierStokes`.*
+
+### 1. The run
+
+| item | value |
+|---|---|
+| run | `45127157219`, attempt 1, workflow `comparator-check-euler.yml` |
+| dispatched from | `e515e89` (the commit that added E76, E77 and both workflows) |
+| upstream | `openai/NavierStokesAndEuler` at `f9e8bc5`, cloned in step 3 |
+| toolchain | `leanprover/lean4:v4.34.0-rc2`; mathlib, Comparator, lean4export, landrun and nanoda each at their pinned revisions |
+| wall clock | 06:53:07Z → 08:13:56Z, **1 h 20 min 49 s** |
+| conclusion | **success** |
+
+| step | start → end | duration |
+|---|---|---|
+| clone upstream | 06:55:04 → 06:55:06 | 2 s |
+| mathlib cache | 06:55:15 → 06:56:35 | 1 min 20 s |
+| **Build Euler** | 06:56:35 → 07:46:46 | **50 min 11 s**, 10,603 jobs |
+| comparator, lean4export, landrun, nanoda builds | 07:46:46 → 07:47:29 | 43 s |
+| challenge module pre-build | 07:47:30 → 07:47:38 | 8 s, 8,763 jobs replayed |
+| Comparator, builtin kernel | 07:47:39 → 07:57:49 | 10 min 10 s |
+| Comparator, nanoda as second kernel | 07:57:50 → 08:13:39 | 15 min 49 s |
+
+The `Euler` library had never been built on a runner before this run — the cache key is separate from `NavierStokes`, so nothing was restored. Fifty minutes is the honest cost of the library, not of the check.
+
+### 2. What the challenge poses
+
+`ComparatorChallenges/Euler.lean` proves nothing. It states two theorems and closes each with `sorry`:
+
+| line | theorem | content |
+|---|---|---|
+| `:85` | `euler_breakdown_R3` | some rapidly decaying smooth divergence-free datum has **no** global smooth unforced Euler solution in the finite-energy class on `ℝ³` |
+| `:170` | `exists_compact_smooth_euler_singularity` | a nonzero compactly supported rapidly decaying datum with maximal lifespan `0 < T* ≤ 1`: Sobolev-class solutions on `[0,T)` exactly when `T < T*`, C¹ norm and vorticity integral finite on every `[0,T] ⊂ [0,T*)`, `limsup` of the C¹ norm `= ⊤` at `T*`, vorticity integral over `[0,T*)` infinite, and no global energy-class solution |
+
+The challenge build therefore *succeeds with two `sorry` warnings and exit 0*. A `grep` that turns those up is finding the challenge, not a gap in the solution. Both are statements the solution must supply, and neither is an assumption the Euler proof consumes.
+
+### 3. What the solution supplies
+
+Comparator exported both modules against one target list of 32 names — the three permitted axioms plus Lean's own machinery (`Nat`, `String`, `Char`, `Quot`, `List`, `eagerReduce`) and exactly two theorem names:
+
+```
+Euler.euler_breakdown_R3, Euler.exists_compact_smooth_euler_singularity,
+propext, Quot.sound, Classical.choice, …
+```
+
+Replaying the solution takes 10,591 jobs, and the probe the run prints is the substantive part:
+
+```
+info: Euler/Solution.lean:73:0: 'Euler.euler_breakdown_R3' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Euler/Solution.lean:75:0: 'Euler.exists_compact_smooth_euler_singularity' depends on axioms: [propext, Classical.choice, Quot.sound]
+```
+
+No `sorryAx`. That is the point of the whole exercise: the challenge's placeholders are replaced by proofs that close under the three axioms `ComparatorChallenges/Euler.json` permits, and the reducer that would expose a used `sorry` does not fire.
+
+### 4. Two kernels
+
+| phase | log | verdict line |
+|---|---|---|
+| builtin | `comparator-euler-builtin.log` | `Lean default kernel accepts the solution` → **`Your solution is okay!`** |
+| nanoda | `comparator-euler-nanoda.log` | `nanoda kernel accepts the solution`, then `Lean default kernel accepts the solution` → **`Your solution is okay!`** |
+
+Second kernel: nanoda at `0da9f98feadd3a0a2ef4b3dbcf52a298a6fef929`, a Rust type checker that shares no code with Lean's kernel; the sandbox is landrun at `573aa723afb16bb1da2dbe24fc00df46cd0ad13b`, built with `cargo 1.100.0`. The nanoda phase takes 35 s longer than the builtin one, and most of the phase is the export and the Lean re-check that run inside it — the nanoda check itself is under a second.
+
+### 5. The one caveat in the logs, recorded rather than smoothed over
+
+Every phase of both runs prints:
+
+```
+[landrun:warn] kernel supports Landlock ABI v8, so these default restrictions are not enforced:
+pathname UNIX socket connections (ABI v9), UDP bind/connect/send (ABI v10)
+```
+
+On this runner the sandbox is one notch weaker than landrun's default: pathname UNIX-socket connections and UDP traffic are not blocked. The file-system and process restrictions that matter for replaying a kernel are enforced. This changes no verdict here, and it is written down because a sandbox claim that outlives its evidence is how audits rot. The same warning appears in the Navier–Stokes run (E75); it was not noticed there and is not retroactively a problem with it.
+
+### 6. What this establishes, and what it does not
+
+- Establishes: at `f9e8bc5`, on a clean clone, the `Euler` library builds (10,603 jobs, exit 0); challenge and solution export against **the same** 32-name target list; the solution's two headline theorems depend only on `propext`, `Classical.choice`, `Quot.sound`; and two independent kernels accept the result.
+- Does **not** establish: that a single estimate inside the Euler proof is correct. Not one line of the Euler development was read for this entry. The audit's mathematical reading remains the Navier–Stokes estimate chain (E67–E71); Euler is now checked at the statement level and the kernel level and at no other level.
+- Does not touch any other Euler statement, and does not revisit alternative (D)'s Navier–Stokes footprint, which E73 printed.
+
+### 7. Coverage of the four headline theorems
+
+| theorem | challenge | run | verdict |
+|---|---|---|---|
+| `navier_stokes_breakdown_R3` | `NavierStokes.json` | `45119134981` | accepted, both kernels (E75) |
+| `navier_stokes_breakdown_periodic` | `NavierStokes.json` | `45119134981` | accepted, both kernels (E75) |
+| `euler_breakdown_R3` | `Euler.json` | `45127157219` | accepted, both kernels (E79) |
+| `exists_compact_smooth_euler_singularity` | `Euler.json` | `45127157219` | accepted, both kernels (E79) |
+
+All four now have an executed external check. What that buys is narrower than it sounds: it certifies that each theorem's proof term inhabits the statement the challenge poses, under the permitted axioms, in two kernels. It says nothing about whether the statements are the ones a mathematician would write — E76 does that for (C) and (D) by reading, and nothing does it for the Euler pair — and nothing about whether the proofs are right beyond the kernel's opinion.
+
+*Evidence: run `45127157219`, artifacts `euler-verdict-summary`, `euler-builtin-kernel`, `euler-nanoda-kernel`, `euler-challenge-build`, `euler-toolchain-logs` (1,843-line build log, all five toolchain builds, `lake-manifest.json`); commit `e515e89`; upstream `f9e8bc5`.*
+
+---
+
+## E80 — The Euler challenge is the repository's own Euler paper statement (2026-11-23)
+
+*Reading entry. E79 ran the Euler challenge and checked the proofs against the statements. It did not ask whether those statements are the repository's own Euler theorem. This entry asks, and answers by source, not by inference.*
+
+### 1. The answer first
+
+The two statements Comparator checked are the declarations the repository itself publishes as its formalization of the Euler paper. `formalization.yaml:72–94` lists them, in order, with `file: "Euler/Solution.lean"`, `sorry_count: 0`, the three permitted axioms, and `comparator_config: "ComparatorChallenges/Euler.json"`. The alignment table at `:119–126` maps them to the paper:
+
+| source claim | Lean declaration | module |
+|---|---|---|
+| Theorem 1.1 (Euler) | `Euler.euler_breakdown_R3` | `Euler.Solution` |
+| Theorem 1.1 (Euler), alternate version | `Euler.exists_compact_smooth_euler_singularity` | `Euler.Solution` |
+
+So the Euler check was not run against a convenient side statement. It was run against the declarations the upstream metadata designates, and the `comparator_config` key in that metadata is the very file E79 executed.
+
+### 2. The reference is genuinely independent, and textually exact
+
+The challenge module and the solution-side definitions are copies. Stripping comments and comparing declaration by declaration: 11 shared declarations — `divergence`, `InitialVelocityCondition`, `InitialVelocityConditionDecay`, `EulerExistenceAndSmoothness`, `EulerExistenceAndSmoothnessR3`, `toL2`, `SobolevSmoothOn`, `EulerSobolevExistenceAndSmoothnessR3On`, `vorticity`, `velocityC1Norm`, `vorticityNorm` — are character-identical between `ComparatorChallenges/Euler.lean` and `Euler/SolutionDefinitions.lean`, docstrings included. The challenge adds exactly two declarations, the two theorems, and nothing else. It imports only Mathlib; nothing under `Euler/` imports `ComparatorChallenges`. So the independence Comparator relies on is real at the level of text, not merely asserted in a header — which is the same property E75 found for the Navier–Stokes pair.
+
+### 3. The internal theorem is a different statement, and the gap is closed by proof
+
+`EulerPacketInduction.exists_compact_smooth_euler_singularity` (`Euler/EulerSingularity.lean:133`) is **not** the challenge theorem. It is existential over `A : SmoothL2Field Space` and `L : FiniteLifespan A`, and its clauses speak of `L.maximalVelocity`, `HasScalarEulerEvolution`, `L.maximalC1Norm` and `L.maximalVorticityDensity`. The challenge speaks of bare functions `u₀ : ℝ³ → ℝ³`, `v : ℝ³ → ℝ → ℝ³`, `p : ℝ³ → ℝ → ℝ`, a real `Tstar`, and the Formal-Conjectures class. Two carriers, two vocabularies.
+
+The gap is not left to the reader. Each clause that changes vocabulary has a proved bridge:
+
+| challenge clause | bridge |
+|---|---|
+| the solution class on `[0,T]` | `exists_sobolevSolution_iff` (`ComparatorSobolevEvolution.lean`): `(∃ v p, EulerSobolevExistenceAndSmoothnessR3On (Icc 0 T) A.field v p) ↔ HasScalarEulerEvolution A T`, both directions |
+| witness on `[0,T*)` | `maximal_sobolevSolution` (`ComparatorMaximalSolution.lean`) |
+| `T < T*` exactly | `maximal_sobolev_existence_iff` |
+| rapid decay of every derivative | `initialVelocityConditionDecay_of_compact` (`InitialDataBridge.lean`): compact support plus smoothness **implies** it |
+| `velocityC1Norm`, `vorticityNorm` | `velocityC1Norm_maximal`, `vorticityNorm_maximal`, `vorticityNorm_maximal_density` |
+| scalar pressure `p` with `∇p = -force` | `maximalPressure_spec`: `ContDiff ℝ ∞`, `p 0 = 0`, `∇p = pressureForce` |
+
+The last row is the one that could have hidden an assumption, since the development carries a pressure *force*, not a scalar pressure. It does not: `maximalPressure` is `radialPotential` applied to the force (`OrdinaryEulerMaximal.lean:47–48`), and `maximalPressure_spec` is a theorem about the result. The challenge's `p` is a proved potential, not a parameter the solution may choose.
+
+### 4. Three residuals
+
+**(a) The implication runs one way.** What is proved is: the packet construction implies the challenge statements. The converse — challenge statement implies the `SmoothL2Field`/`FiniteLifespan` packaging — is not stated, and would not be a syntactic identity if it were. That is the right direction for a Comparator submission, and it is enough to say the kernel checked the repository's Euler claim. It is not an equivalence of the two top-level theorems, and this entry does not claim one.
+
+**(b) The first theorem is a corollary of the second.** The last conjunct of `exists_compact_smooth_euler_singularity` is `¬ (∃ w q, EulerExistenceAndSmoothnessR3 u₀ w q)`, for a `u₀` already carrying `InitialVelocityConditionDecay` — literally the conclusion of `euler_breakdown_R3`. `formalization.yaml:123` calls the stronger statement the "alternate version", which inverts the strength: the alternate contains the primary. `Euler/Solution.lean` proves the two by different routes (`finiteLifespan_contradiction_of_compact_vorticity` for the first, the maximal extension for the second), so nothing is circular; but a reader of the metadata alone would not learn that one is contained in the other.
+
+**(c) One footprint is measured, one is not.** `#print axioms` occurs twice in the Euler tree, at `Euler/Solution.lean:73` and `:75`, on the two designated declarations — so those are measured, and E79 reports the result. `EulerPacketInduction.exists_compact_smooth_euler_singularity` was never printed. Two facts narrow the gap without closing it: it sits in the import closure of the solution (`ComparatorSobolevEvolution.lean:2` imports `Euler.EulerSingularity`), and the `Euler` library is declared with `warningAsError = true` (`lakefile.toml`), so a `sorry` anywhere in it would have failed the 10,603-job build rather than warning. A non-`sorry` axiom in it would warn about nothing and would not be caught — but the solution's proofs do not call it, so such an axiom could not reach the checked theorems either.
+
+### 5. What this adds, and what is still missing
+
+- Adds: the Euler kernel result covers the declarations the upstream repository designates as its Euler formalizations, and the class mismatch between the challenge and the development is a proved equivalence, not an inspection.
+- Still missing: any comparison of either statement to the Euler paper's own Theorem 1.1 text. E76 did that for Clay's (C) and (D) against Fefferman's PDF; the Euler equivalent needs the Euler PDF's numbered conditions, and this entry reads code and metadata only. The upstream README's description — compactly supported smooth datum, finite-time singularity, unbounded C¹ norm, divergent vorticity integral — is consistent with the second theorem, but a README is not a theorem statement.
+- Unchanged: no estimate inside the Euler proof was read, here or in E79.
+
+*Evidence: `f9e8bc5`, `ComparatorChallenges/Euler.lean` (186 lines), `Euler/SolutionDefinitions.lean` (138), `Euler/Solution.lean` (75), `Euler/EulerSingularity.lean:133`, `Euler/ComparatorSobolevEvolution.lean`, `Euler/ComparatorMaximalSolution.lean`, `Euler/ComparatorMaximalFields.lean`, `Euler/OrdinaryEulerMaximal.lean:182`, `Euler/InitialDataBridge.lean`, `formalization.yaml:72–94` and `:119–126`, `lakefile.toml`; declaration-level text comparison run locally on 2026-11-23.*

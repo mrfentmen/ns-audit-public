@@ -28,7 +28,7 @@ The repository is OpenAI's `NavierStokesAndEuler`, a formalization in Lean 4 of 
 
 At the level of foundations it is unusually clean. There is no axiom smuggled in, no use of the shortcut that trusts compiled code, no unsafe feature, no partial definition, and no "trust me" hole reachable from the main results. One file does contain such a hole, but nothing in the project imports that file, and the file says as much in its own header.
 
-The repository reports that nine independent external checkers accepted it. This audit did not re-run them.
+The repository reports that nine independent external checkers accepted it. This audit re-ran one of them: Comparator, which checks that the solution proves the same statement the challenge poses. It passes on both challenges the repository poses — the Navier–Stokes one (E75) and the Euler one (E79). The other eight were not re-run. E80 then checked the Euler pair the way E76 checked the Clay pair, except by code rather than by paper: those two statements are the ones the repository's own index calls its Euler theorems, and the gap between the challenge's plain-function wording and the development's internal objects is closed by a proved equivalence, not by a promise that they mean the same thing.
 
 So the question is not whether the project compiles. The question is what the compiled object actually certifies.
 
@@ -133,7 +133,17 @@ And the move from whole space to the torus is a real change of scale, not a chan
 
 The one phrase to read carefully is "support". A periodic pattern that is not identically zero cannot be confined to a bounded region of all of space. The statement instead says: inside each box, the part of the flow that is nonzero sits in a smaller box. That is the honest torus version, and the source says as much itself.
 
-What was not done: the axiom check was run on the whole-space theorems only, not on the periodic ones. The command that would run it is already in the source — `NavierStokes/ComparatorSolution.lean` ends with `#print axioms` on both the whole-space and the periodic theorem, and `ComparatorChallenges/NavierStokes.json` names both while permitting only the three harmless axioms, with an independent re-check requested. That is a claim, not a receipt: the check is located, and still unrun (E72).
+What was done later: the axiom check was run on the periodic side too, on a clean clone, on a rented Linux machine. All five declarations that matter — the periodic theorem, its paper corollary, and both adapters between them — depend only on `propext`, `Classical.choice` and `Quot.sound`, exactly the set the configuration permits, with no `sorryAx` (E73). Before that run the answer was inferred rather than seen (E70, E72).
+
+A second, independent checker also ran: nanoda, a Rust implementation that re-verifies the exported proof without Lean's kernel. It accepted the solution, Lean's kernel accepted it too, and the run ended with `Your solution is okay!` (E75 §7). Two implementations, one answer. That is a second opinion on the replay rather than a second statement comparison, which happened once, on the exports.
+
+### 2.4 Does the encoded statement match Clay's?
+
+This was the objection no checker could answer, so it was answered by reading. Clay's official problem description is six pages; its alternatives (C) and (D) are eleven numbered conditions. Each one was matched to a named field in the file the checker verified: the equation, incompressibility, the initial condition, the two decay conditions, smoothness of velocity and pressure, the bounded-energy condition on all of space, the periodic conditions, and the pressure-periodicity correction from Clay's own errata page. Nothing is missing and nothing is weakened (E76).
+
+Two places where the file says the same thing in different words are now named rather than assumed: "smooth on the closed half-space" is written as smooth on that set, and "every derivative decays faster than any polynomial" is carried as a bound on the whole derivative, which dominates a bound on any single component, with the statement's own free constant absorbing the difference. Neither changes what is claimed.
+
+One spare corridor is recorded too: a group of definitions called `WaveInputs`, and the two endpoint helpers that feed it, are never called by the proof. They are an alternate route, not an assumption the proof leans on (E77).
 
 ---
 
