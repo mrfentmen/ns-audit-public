@@ -4563,3 +4563,117 @@ Fourteen paper sections carry no label citation. Those are not mapped by asserti
 Of 57 numbered results in the paper, six now have a mapping checked at statement level: Propositions A.4, B.2, B.10 and C.2 (E89), Lemma 4.7 and Section 8.6. Fifty-one do not. The largest gap is Theorem 4.6, the core existence claim the rest of the paper consumes; Proposition 5.3, the coefficient induction; Propositions 9.1 and 9.5, the residual estimates and the iteration; and Proposition 10.1 with Corollary 10.6, the forcing and the periodic corollary. These are results whose Lean counterpart has not been matched, not results that are missing — no claim is made here that any of them is absent from the formalization.
 
 *Evidence: label grep over 816 modules under `NavierStokes/` at `f9e8bc5`; `PowerMomentMatrix.lean:74,123,143`; `ExponentialMomentMatrix.lean:40`; `FiveProfileMoments.lean:8`; `MomentRepair.lean:36,46,53,59`; `CROSSWALK.md`.*
+
+---
+
+## E91 — Pass two, slice two: the denominator was wrong (2026-11-23)
+
+*Reading entry. The paper's text is now in the tree; the first thing it corrected was the audit's own count.*
+
+### 1. The paper was being read without being readable
+
+E89 and E90 worked from the PDF in a viewer. It is now extracted to text — `pypdf`, 166 pages, 485,170 characters, the PDF's own `PAGE n` markers preserved — into the gitignored `.setup/paper/ns.txt`, with a numbered-result index beside it. Three consequences: every claim can cite a page rather than a section, the statements can be diffed against declarations, and the count can be checked.
+
+### 2. The count did not survive the check
+
+E89 and E90 both say "57 numbered results". Counting distinct `(kind, number)` labels at line start gives **74**: 3 theorems, 26 propositions, 38 lemmas, 7 corollaries, of which 73 have at least one statement-length occurrence (the remainder are labels that appear only as cross-references with a short line). The 57 was a rough figure carried forward without ever being checked against the text.
+
+A second error of the same kind: E90 counted Section 8.6 among the placed results. §8.6 is a section, not a numbered result, so it leaves the numerator. Both corrections are in `CROSSWALK.md`; the ledger restated below uses 74 and six placed, not 57 and six.
+
+### 3. One result placed
+
+**Corollary 10.6** (p. 125) is `PeriodicPaper.breakdownStatement` and `periodic_corollary` (`PeriodicPaperTheorem.lean:148,155`). Read against the paper: for every `ν > 0` there are `u`, `p`, `f` with `CandidateProperties` — smooth velocity and pressure on `preSingularDomain`, periodic on the cube, compact spatial support inside `fundamentalInterior`, zero initial velocity, divergence-free, residual equal to the force, `SpeedUnboundedAtOne` — and `¬ Nonempty (GlobalSmoothSolution ν f)`. Clause for clause.
+
+It is also the only numbered result the repository aligns by name: `formalization.yaml:122–126` gives `Corollary 10.6 (Navier–Stokes on ℝ³/ℤ³)` → `NavierStokes.Comparator.navier_stokes_breakdown_periodic`, status `proved`. So this row is asserted by the development and checked by reading, the first row in the table with both.
+
+### 4. Two results partially placed
+
+**Theorem 4.6** (pp. 32–34) is `NominalProfile.Witness` (`:2481`), and the witness is constructed rather than assumed — `assembly_exists` (`NominalConeAssembly.lean:1482`), `exists_assembly_threshold` (`NominalProfile.lean:2637`). Parts (i), (ii), (iii), (v) map to named declarations (`fields_smooth` :2523, `E_eq_sqrt_f` :2527, `E_positive` :2530, `pressure_canonical` :2543, `Certificate` :1362, `initial_cones` :1431, `activation_cone` :1251, `five_moments` :2536, `moments_after` :2576, `heat_agreement` :2564, `U_outgoing` :2589, `mass_outgoing` :2594). Part (iv), the weight `ζ` with `|∂^αT₀| ≤ C_α ζ δ^{−m_α}`, is family-level only: the `δ^{−m}` bookkeeping was not traced. Part (vi), the two reserved intervals `I_pos` and `I_mean` carrying (4.30), was not located. Four of six parts placed.
+
+**Proposition 10.1** (pp. 117–118) is `R3CompactCandidate.Properties` (`:24`) built by `of_localized_fields` (`:248`). Five of six clauses placed: smoothness, compact supports, divergence-freedom, the residual, and agreement with the local fields (`velocity_locally_eq` :231, `pressure_locally_eq` :240). The sixth — `u(·,t) = p(·,t) = 0` for all sufficiently small `t ≥ 0` — is not a field of the structure; it follows from the construction's time cutoff, but no declaration states it, so it is recorded as unplaced rather than assumed to be discharged. The assembly also reaches the cutoff product through the periodic local model (`of_periodic_local_model` :179) rather than through the paper's `curl(cA) + cB e_θ` directly; that is a route difference, not a clause difference, but it is the reason this row is partial and not placed.
+
+### 5. Two results cited and unchecked
+
+`CurlClassBounds.lean:757` names "Lemma 9.2's curl remainder" (p. 102) and `LinearWaveBounds.lean:896` names "Proposition 9.3 at the coefficient level" (p. 104). These are the development asserting the correspondence in its own words, which is the strongest anchor short of reading both statements. Neither statement was read against its declaration, so they are counted separately from the placed rows.
+
+### 6. What did not move, and why it matters most
+
+**Proposition 5.3** (p. 55), the coefficient induction and the residual bound `|F_slow(U^[N])|_m ≤ C_{N,m} q^{2h(N+1)−K_m}`: no declaration with that exponent shape was found. A grep for `2 * h * (N + 1)` and for the `K_m` loss returns nothing across the tree. That is not evidence of absence — the bound may be stated under other names or carried inside `WholeDomainStageBounds`' `LogBound` / `physicalLoss` machinery — so it is recorded as unfound. **Propositions 9.1, 9.5, 9.6, 9.9** (pp. 101, 106, 107, 114) are likewise unplaced: the residual estimates, the stage iteration, and the summed local field that Theorem 3.1 consumes.
+
+These are the paper's own analytic core. Theorem 4.6 and Corollary 10.6 are placed because the development names their objects; Proposition 5.3 is the one whose content is a quantitative bound, and that is exactly the kind of statement a structure name does not carry.
+
+### 7. The ledger, restated
+
+| Status | Count | Which |
+|---|---|---|
+| placed, statement read | 6 | A.4, B.2, B.10, C.2, Lemma 4.7, Corollary 10.6 |
+| partial | 2 | Theorem 4.6 (4 of 6 parts), Proposition 10.1 (5 of 6 clauses) |
+| cited in a docstring, unchecked | 2 | Lemma 9.2, Proposition 9.3 |
+| unplaced | 64 | the rest |
+| **total** | **74** | |
+
+No verdict changes. This entry corrects an arithmetic error in the audit's own bookkeeping and moves three rows; it says nothing about whether the paper's argument is sound.
+
+*Evidence: paper text at `.setup/paper/ns.txt` (166 pages, 485,170 characters); statements at pp. 32–34, 55, 101, 106, 107, 114, 117–118, 125; `PeriodicPaperTheorem.lean:148,155`; `formalization.yaml:122–126`; `NominalProfile.lean:2481,2523–2594,2637`; `NominalConeAssembly.lean:1251,1362,1431,1482,1517`; `R3CompactCandidate.lean:24,90,94,179,231,240,248`; `CurlClassBounds.lean:757`; `LinearWaveBounds.lean:896`.*
+
+---
+
+## E92 — Pass two, slice three: one more result placed, four partly (2026-11-23)
+
+*Reading entry. E91 left the analytic core as the gap. This slice read those statements at page level and searched the tree by shape rather than by name — which is what the previous slice recommended and had not done.*
+
+### 1. Proposition 9.9 is placed whole
+
+**Proposition 9.9** (p. 114): "There are smooth fields (uloc, ploc) on Ω∗, obtained by summing the finite corrections above, such that div uloc = 0 and all conclusions of Theorem 3.1 hold."
+
+That is `LocalPaper.local_theorem` (`LocalPaperTheorem.lean:179`): `∃ h qstar Xa Xext heatNormalization, ∃ A D u : VelocityField, ∃ p : PressureField, Properties h qstar Xa Xext heatNormalization A D u p`. The `Properties` structure (`:53`) is the clause list, and it is Theorem 3.1's list in order: `exponent_small` (`0 < h ∧ h < 1/100`), `scale_positive`, `edges_ordered` (`0 < Xa ∧ Xa < Xext`), four `ContDiffOn ℝ ∞` on `preterminal`, `direct_angular`, `decomposition` (`u w = spatialCurl A w + D w`), `divergence_free`, three `JointResidualLimits.AwayExtensions`, three `UniformJetsOnScaleStrips`, `residual_flatness` (`∀ m r, ∃ C δ, q < δ → ‖iteratedFDeriv m residual‖ ≤ C q^r`), `exterior` (heat velocity and pressure, zero residual), and `angular_growth` (`|τ^A u − e₀| ≤ C τ^{2h}`). Divergence-freeness is a field, not a consequence.
+
+The proof obtains the fields from `LocalResidualFlatness.selected_schedule`; no finite-stage or schedule hypothesis is left to the caller. This is the summed local field the whole-space assembly consumes, and it is now read at statement level rather than inferred from a module name.
+
+### 2. Theorem 4.6(vi) is placed, and (iv) is half placed
+
+**Part (vi)** (pp. 33–34): two fixed disjoint intervals `Ipos`, `Imean` inside `(Xa, Xv)` with `sup Ipos < inf Imean`, on which `U = 0` and `E = cpatch(1+η²)^{-1}X^{-1/2−λ}`.
+
+It is `ReservedPatches` (`ReservedPatches.lean`). The `Slot` inductive has four constructors — `modulation`, `heat`, `positive`, `mean` — and the log offsets are `(-14,-9)` for `.positive` and `(-8,-3)` for `.mean` relative to the pulse entrance, four five-log-unit windows. `offsets_separated` proves disjointness *with order*, which is the paper's `sup Ipos < inf Imean` for the corresponding intervals; `window` and `closedPatch` are those intervals in `X`; and `radialClosedPatch = Icc (√(2·left)) (√(2·right))` is exactly the `Jpos`, `Jmean` conversion in the paper's symbol table (p. 21: "the images of Ipos and Imean under X ↦ √(2X)").
+
+The field formula is the paper's: `clean_fields` gives `U = 0 ∧ E = xAmplitude XR η · X^{-(1/2 + λ)}`, and `xAmplitude_shape` gives `xAmplitude XR η = xAmplitude XR 0 / (1 + η²)`, so the product is `c(η-independent) · (1+η²)^{-1} · X^{-1/2-λ}` — `cpatch` is `xAmplitude XR 0`. `heated_fields` carries it through the heat correction for every slot except `.heat`, and `right_before_switch` plus `clock_inside_wait` put all four windows inside the shaped wait, which is the paper's `(Xa, Xv)` containment. Not one named declaration says "both intervals lie in `(Xa, Xv)`"; it follows from two inequalities.
+
+**Part (iv)** (p. 33) is two inequalities in one display, `|T₀| ≥ cζ` and `|∂^αT₀| ≤ C_α ζ δ^{-m_α}`, with `δ = min{1, log(X/Xa), log(Xb/X)}`. The weight is in the tree verbatim: `ActiveAnnulusWeight.weight c a b y = FlatCutoff.edge c (y−a) · FlatCutoff.edge 4 (b−y)` evaluated at `y = log X` (`radialWeight`), and `edgeDistance a b y = min 1 (min (y−a) (b−y))` — that is `δ` in log coordinates, with the same three arguments in the same order. `weight_flat_left` and `weight_flat_right` prove every iterated derivative of the weight vanishes at both edges, which is the paper's "every radial derivative of ζ vanishes at Xa, Xb"; `radialWeight_flat_left/right` do it in `X`. The `δ^{-m}` loss is `distance_power_le_left` and `left_bound_to_weight`: `C · edge c (y−a) / (y−a)^n ≤ (C / edge 4 (b−a−d)) · weight / edgeDistance^N`. `LeadingStressWeights.weighted_bounds` assembles the two charts into `ActiveAnnulusWeight.WeightedBounds` from the actual modulated witness, so the derivative tower is stated for the real stress, not a model.
+
+The lower bound is **not** placed. What exists is `stress_ne_zero`, which needs `FullTrueCone` and gives `T₀ ≠ 0` — nonvanishing, not a comparison against `ζ`. A strict cone margin is not a quantitative lower bound of the form `cζ`; nothing in the tree supplies the constant. So (iv) is placed for the derivative bound and the flatness, and open for `|T₀| ≥ cζ`. Theorem 4.6 therefore moves from four parts to five, not to six, and stays in the partial column. That is the one inequality between the paper's central existence theorem and a clean placement.
+
+### 3. Proposition 5.3 is partial: the exponent is a definition, the loss is not
+
+**Proposition 5.3** (p. 55): every finite velocity sum is divergence-free and `|Fslow(U[N])|_m ≤ C_{N,m} q^{2h(N+1) − K_m}` with `K_m` independent of `N`.
+
+The `2h(N+1)` is a definition with the paper's own sentence in its docstring: `SlowExpansionResidual.slowOrder h n = 2 * n * h`, "The manuscript's slow order `λ_n = 2nh`". `slowOrder_succ` gives `slowOrder h (n+1) = slowOrder h n + 2h`, so truncating at `N` puts the first uncancelled term at `slowOrder h (N+1) = 2h(N+1)`. That is not an inference from a name: `recurrence_truncation_of_zero` (`SlowExpansionResidual.lean`) proves that when the retained coefficient equations hold, the physical residual equals `pairTail N w K − w (N+1) · A N` exactly — the retained orders cancel identically and only order `N+1` and the pair tail survive. `transportTail` carries `q^(e − 1 + slowOrder h (N+1)) * Z2 …` as a literal term. Divergence-freeness is `divergence_slowVelocity_eq_zero`, via the exact divergence-coefficient series.
+
+The `K_m` is what is missing. The derivative losses in `transportCoefficient` are spread across `T`, `Z`, `Z2` and the recurrence; no declaration states a single constant `K_m` independent of `N` that bounds the whole truncated residual at derivative order `m`. `SharpPhysicalCarrier.derivativeCost h = 1 + 3h/2` is a cost of that shape but belongs to the sharp phase estimate of §7/§9, not to (5.26), and substituting it would be an assumption rather than a placement. Recorded as partial: exponent and divergence placed, `K_m` not.
+
+### 4. Propositions 9.5 and 9.6 are partial: the arithmetic is exact, the construction is elsewhere
+
+**Proposition 9.5** (p. 106) ends: the stage-0 fields "form a state at stage 0 in the sense of Definition 9.4; in particular, their residual orders are `B₀ = 0.7` and `C*₀ = 1.2`." **Proposition 9.6** (p. 107) ends: there is a state at stage `j+1` with `B_{j+1} = B_j + 1/10`, `C*_{j+1} = C*_j + 1/10`.
+
+Those numbers are in the tree and they are exact. `ActualIterationLedger.sigma = ExponentLedger.stageParameter`, with `sigma_zero : sigma 0 = 1/5` and `sigma_succ : sigma (J+1) = sigma J + 1/10`. The residual orders are `residualWave J = ExponentLedger.waveExponent (sigma J)` and `residualMean J = ExponentLedger.meanExponent (sigma J)`, and the two formulas are `residualWave_formula : residualWave J = J/10 + 7/10` and `residualMean_formula : residualMean J = J/10 + 6/5`. At `J = 0` that is `0.7` and `1.2`; the increments are `1/10`; `cycle_wave_output` and `cycle_mean_output` state that one cycle adds exactly one increment. `fixed_ledger` collects the whole schedule — one `κ`, the accuracy sequence, the gain, monotonicity, divergence to infinity — with no stage-dependent choice.
+
+What is *not* placed is the existence half: that a state in the sense of Definition 9.4 actually exists at each stage with those orders. That is the subject of `ActualStageEstimates` and `GluedStageEstimates`, which E67–E71 read down to the source wave class but did not match clause by clause against Definition 9.4. So 9.5 and 9.6 are partial with the arithmetic half proved and the construction half traced, not matched.
+
+**Proposition 9.1** (p. 101) stays unplaced. Its conclusion is class membership — the normalized linear residual belongs to `W_{α+1/2−3κs}` — and no declaration was read that states that membership. `ExponentLedger` contains the gain `1/2 − 3κ` in `signedBarGain` and in `signed_curl_after_divergence`, and `SignedMeanGain`/`CorrectionAnalyticStep` carry stage-level gains, but an exponent appearing in a ledger is not the class statement. Recorded as unfound with that pointer, not as placed.
+
+### 5. The ledger
+
+| Status | Count | Which |
+|---|---|---|
+| placed, statement read | 7 | A.4, B.2, B.10, C.2, Lemma 4.7, Corollary 10.6, Proposition 9.9 |
+| partial | 5 | Theorem 4.6 (5 of 6, (iv) half), Proposition 10.1 (5 of 6), Proposition 5.3, Proposition 9.5, Proposition 9.6 |
+| cited in a docstring, unchecked | 2 | Lemma 9.2, Proposition 9.3 |
+| unplaced | 60 | the rest, including Proposition 9.1 |
+| **total** | **74** | |
+
+Two results moved (9.9 to placed, 4.6(vi) inside a partial that improved by one part) and two moved into partial with their arithmetic halves proved. Nothing moved out.
+
+### 6. What this does and does not change
+
+It does not change a verdict. Every row is a statement-level correspondence; not one estimate in §5 or §9 was checked for validity, and the two results that matter most for the argument — Theorem 4.6's uniform lower bound and Proposition 5.3's `N`-independent loss — are exactly the two that did not close. What changed is the shape of the gap: it is no longer "these results were never looked for". It is now three named inequalities, in three named modules, each with the paper's display beside it.
+
+*Evidence: `ns.txt` lines 1592–1665, 2874–2905, 5185–5192, 5421–5426, 5475–5477, 5794–5798 (pages 33–34, 55, 101, 106–108, 114); `LocalPaperTheorem.lean:53,179`; `ReservedPatches.lean` (`Slot`, `offsets_separated`, `clean_fields`, `radialClosedPatch`); `ActiveAnnulusWeight.lean:24,36,190`; `LeadingStressWeights.lean` (`weighted_bounds`, `stress_ne_zero`); `SlowExpansionResidual.lean` (`slowOrder`, `recurrence_truncation_of_zero`, `transportTail`); `ActualIterationLedger.lean` (`sigma`, `residualWave_formula`, `residualMean_formula`, `cycle_wave_output`, `fixed_ledger`); `ExponentLedger.lean` (`signedBarGain`).*
