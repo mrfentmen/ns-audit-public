@@ -302,7 +302,7 @@ by `CompactEnergy.uniform_finite_energy` and carried as a field. `Lemma 10.5` is
 `WholeSpaceUniqueness.candidate_unique_on_Icc`, whose competitor hypothesis
 `UniformFiniteEnergy` is exactly `L∞_t L²_x` and whose pressure flux is derived rather than
 assumed. Neither row was partial; both were unplaced. The ledger reads 22 placed, 4 partial,
-48 unplaced.
+47 unplaced.
 
 E144 re-read **Proposition 9.3** against the periodized assembly and narrowed its reason without moving
 it. The decomposition is `PeriodizedWaveBounds.common_cancellation` (residual plus source equals
