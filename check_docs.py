@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""The document lints the row maps need: hashes, wording, E numbers, names, parity.
+"""The document lints the row maps need: hashes, wording, E numbers, names, parity, inventory.
 
-Five checks, each with a planted-failure test:
+Six checks, each with a planted-failure test:
 
   1. Public-hash lint. Every 7-12 character hex token in a `ns-proof` document
      (except `BACKLOG.md`, a working note) must be a commit in the public clone
@@ -19,6 +19,9 @@ Five checks, each with a planted-failure test:
      name at the pinned line, not by line number alone.
   5. Appendix parity. Row ids and placed/partial labels agree between
      `APPENDIX_FRONT_DOOR.md` and `APPENDIX_ROWS.md`.
+  6. Structure inventory. `StageEstimates` has exactly the twenty-four fields
+     documented in `THEOREM_ASSEMBLY.md` §12.1, in that order, and none of them
+     is an existential.
 
 Usage: python3 check_docs.py [--proof-dir DIR] [--audit-dir DIR]
                              [--lean-root DIR] [--extra DOC.md ...]
@@ -96,6 +99,36 @@ PLACEMENTS = [
 
 APPENDIX_ROW = re.compile(r"^([ABC]\.\d+)\b")
 LABEL = re.compile(r"\b(placed|partial)\b")
+
+# The order is the structure's order, which is also the order of the table in
+# `THEOREM_ASSEMBLY.md` §12.1. A field added, removed or moved must update both.
+STAGE_FIELDS = [
+    "potential_smooth",
+    "direct_smooth",
+    "pressure_smooth",
+    "gain",
+    "gain_zero",
+    "gain_pos",
+    "gain_mono",
+    "gain_top",
+    "potentialLoss",
+    "directLoss",
+    "pressureLoss",
+    "potentialConstant",
+    "directConstant",
+    "pressureConstant",
+    "potentialLog",
+    "directLog",
+    "pressureLog",
+    "potential_bound",
+    "direct_bound",
+    "pressure_bound",
+    "backgroundLoss",
+    "residualLoss",
+    "finite_background",
+    "finite_residual",
+]
+FIELD = re.compile(r"^  ([A-Za-z_][A-Za-z0-9_']*) :", re.M)
 
 
 def git(*args: str) -> subprocess.CompletedProcess[str]:
@@ -241,6 +274,33 @@ def appendix_labels(path: Path, problems: list[str]) -> dict[str, str]:
     return labels
 
 
+def check_inventory(lean_root: Path, problems: list[str]) -> str:
+    path = lean_root / "MixedCandidateAssembly.lean"
+    if not path.exists():
+        problems.append("inventory: MixedCandidateAssembly.lean missing")
+        return "inventory failed"
+    text = path.read_text(encoding="utf-8")
+    start = text.find("structure StageEstimates")
+    if start < 0:
+        problems.append("inventory: structure StageEstimates not found")
+        return "inventory failed"
+    end = text.find("\ntheorem ", start)
+    body = text[start : end if end > 0 else len(text)]
+    found = FIELD.findall(body)
+    if found != STAGE_FIELDS:
+        missing = [name for name in STAGE_FIELDS if name not in found]
+        extra = [name for name in found if name not in STAGE_FIELDS]
+        if missing:
+            problems.append("inventory: missing fields " + ", ".join(missing))
+        if extra:
+            problems.append("inventory: unexpected fields " + ", ".join(extra))
+        if not missing and not extra:
+            problems.append("inventory: field order differs from §12.1")
+    if "∃" in body:
+        problems.append("inventory: the record contains an existential field")
+    return f"inventory ok: {len(found)} StageEstimates fields, no existential"
+
+
 def check_appendix(proof_dir: Path, problems: list[str]) -> str:
     front = appendix_labels(proof_dir / "APPENDIX_FRONT_DOOR.md", problems)
     rows = appendix_labels(proof_dir / "APPENDIX_ROWS.md", problems)
@@ -278,6 +338,7 @@ def main() -> int:
         check_e_numbers(audit_dir, problems),
         check_placements(args.lean_root.resolve(), problems),
         check_appendix(proof_dir, problems),
+        check_inventory(args.lean_root.resolve(), problems),
     ]
 
     if problems:

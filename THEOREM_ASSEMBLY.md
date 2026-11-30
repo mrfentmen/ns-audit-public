@@ -3,9 +3,9 @@
 **Upstream.** `openai/NavierStokesAndEuler@f9e8bc5b38b6e212696e8a30e3e91517af887bbd`
 **Paper.** `.setup/paper/ns.txt:29` (Theorem 1.1); contents list `.setup/paper/ns.txt:9`
 **Audit.** `ns-audit-public@92cbc06d` (E167)
-**Status.** `read` for the assembly chain in §§1–5 and the interior seam in §§11–12, 14;
-`derived` for the clause table in §4 and the producers' closure in §13; `unverified` for the
-bodies named in §15. Nothing compiled. No defect claimed.
+**Status.** `read` for the assembly chain in §§1–5 and the interior seam in §§11–12.1, 14;
+`derived` for the clause table in §4 and the producers' closure in §§13–13.1; `unverified` for
+the bodies named in §15. Nothing compiled. No defect claimed.
 
 §10 ends at the whole-space force. The per-section maps stop there, the appendices are in
 `APPENDIX_ROWS.md`, and the pressure chain is in the two pressure files. The one thing no map
@@ -295,6 +295,50 @@ The three `RawStageBounds` are explicit pointwise inequalities on
 `(1 + |log q|)^{p j m}`, and `q^{gain j − L m}`. The *form* of every bound is therefore in the
 type, not hidden behind an existential. (read)
 
+### 12.1 The twenty-four fields, each with its producer
+
+The record contains **no `∃` field**. The three existential constant families of §13 are
+projected into values before the record is built, so a consumer sees a function, never an
+existence claim. Every field is one of four kinds: a **value** (a function chosen outright), a
+**property** of a value, a **bound** (a universally quantified inequality), or a **rate** (a
+`JetRate` statement at the terminal edge).
+
+| # | Field | Declared | Kind | Produced |
+|---|---|---|---|---|
+| 1 | `potential_smooth` | `MixedCandidateAssembly.lean:31` | property | `GluedStageEstimates.lean:395` |
+| 2 | `direct_smooth` | `MixedCandidateAssembly.lean:32` | property | `GluedStageEstimates.lean:396` |
+| 3 | `pressure_smooth` | `MixedCandidateAssembly.lean:33` | property | `GluedStageEstimates.lean:397` |
+| 4 | `gain` | `MixedCandidateAssembly.lean:34` | value | `GluedStageEstimates.lean:402` |
+| 5 | `gain_zero` | `MixedCandidateAssembly.lean:35` | property | `GluedStageEstimates.lean:403` |
+| 6 | `gain_pos` | `MixedCandidateAssembly.lean:36` | property | `GluedStageEstimates.lean:404` |
+| 7 | `gain_mono` | `MixedCandidateAssembly.lean:37` | property | `GluedStageEstimates.lean:405` |
+| 8 | `gain_top` | `MixedCandidateAssembly.lean:38` | property | `GluedStageEstimates.lean:406` |
+| 9 | `potentialLoss` | `MixedCandidateAssembly.lean:39` | value | `GluedStageEstimates.lean:407` |
+| 10 | `directLoss` | `MixedCandidateAssembly.lean:40` | value | `GluedStageEstimates.lean:408` |
+| 11 | `pressureLoss` | `MixedCandidateAssembly.lean:41` | value | `GluedStageEstimates.lean:409` |
+| 12 | `potentialConstant` | `MixedCandidateAssembly.lean:42` | chosen value | `GluedStageEstimates.lean:391` |
+| 13 | `directConstant` | `MixedCandidateAssembly.lean:43` | chosen value | `GluedStageEstimates.lean:392` |
+| 14 | `pressureConstant` | `MixedCandidateAssembly.lean:44` | chosen value | `GluedStageEstimates.lean:393` |
+| 15 | `potentialLog` | `MixedCandidateAssembly.lean:45` | value | `GluedStageEstimates.lean:413` |
+| 16 | `directLog` | `MixedCandidateAssembly.lean:46` | value | `GluedStageEstimates.lean:414` |
+| 17 | `pressureLog` | `MixedCandidateAssembly.lean:47` | value | `GluedStageEstimates.lean:415` |
+| 18 | `potential_bound` | `MixedCandidateAssembly.lean:48` | bound | `GluedStageEstimates.lean:416` |
+| 19 | `direct_bound` | `MixedCandidateAssembly.lean:51` | bound | `GluedStageEstimates.lean:417` |
+| 20 | `pressure_bound` | `MixedCandidateAssembly.lean:54` | bound | `GluedStageEstimates.lean:418` |
+| 21 | `backgroundLoss` | `MixedCandidateAssembly.lean:57` | value | `GluedStageEstimates.lean:419` |
+| 22 | `residualLoss` | `MixedCandidateAssembly.lean:58` | value | `GluedStageEstimates.lean:420` |
+| 23 | `finite_background` | `MixedCandidateAssembly.lean:59` | rate | `GluedStageEstimates.lean:426` |
+| 24 | `finite_residual` | `MixedCandidateAssembly.lean:62` | rate | `GluedStageEstimates.lean:436` |
+
+Twelve values, seven properties, three bounds, two rates. Three values are re-assigned in
+`actualStageEstimates` so the ledger theorem can state them by `rfl`: `potentialLoss` at
+`GluedStageEstimates.lean:714`, `pressureLoss` at `GluedStageEstimates.lean:715`, `backgroundLoss`
+at `GluedStageEstimates.lean:716`. The three log exponents are the zero function in this
+construction (`GluedStageEstimates.lean:413`–`:415`); the logarithmic power appears when the
+cutoff is applied, not in the uncut raw bound. `check_docs.py` compares this list, in this order,
+against the structure, so an added, removed or reordered field fails a check rather than
+silently redefining the record.
+
 ## 13. The three constant families are chosen; finding 1 is visible here
 
 `represented_raw_bounds` (`GluedStageEstimates.lean:350`) returns
@@ -312,6 +356,37 @@ The two quantitative producers are theorems, not hypotheses: `current_potential_
 `current_pressure_bound` close by rewriting `gain_le_current_exponent` against `currentLoss`
 (the last lines of both, at `GluedStageEstimates.lean:640–748`). Their per-mode bodies below
 `*_mode_bound` are not read here. (derived)
+
+### 13.1 The choice census on the assembly path
+
+Finding 1 says the kernel checks that a constant exists, not what it is. On the assembly path
+there are four nesting layers of such choice:
+
+| Layer | Declaration | What is chosen | Consumer |
+|---|---|---|---|
+| per-mode family | `GluedStageEstimates.lean:467` `choose_mode_constants` | `C : ℤ → ℝ` from `∀ k ≠ 0, ∃ C, 0 ≤ C ∧ P k C` | the harmonic sum, with the explicit `2250 * ∑ …` factor at `GluedStageEstimates.lean:489` |
+| local bound | `GluedStageEstimates.lean:489` / `:512` | one `∃ C` per mode sum | `glued_bound_of_local` (`GluedStageEstimates.lean:454`) |
+| current bound | `GluedStageEstimates.lean:627` / `:647` | one `∃ C` per stage and order | `stageEstimates_of_component_bounds` (`GluedStageEstimates.lean:379`) |
+| three families | `GluedStageEstimates.lean:350` `represented_raw_bounds` | `∃ CA CB CP` | `.choose` at `GluedStageEstimates.lean:391`–`:394`, assigned at `:410`–`:412` |
+
+**Reading.** The only constraints the record states of `CA`, `CB` and `CP` are nonnegativity and
+the three `RawStageBounds` it assigns them to (`GluedStageEstimates.lean:416`–`:418`). No
+declaration in the record or in its ledger theorem compares a chosen constant with a paper
+constant or records its size: `actualStageEstimates_ledger` (`GluedStageEstimates.lean:727`)
+proves six definitional equalities by `rfl` — the gain, the three losses, `backgroundLoss` and
+`residualLoss` — and none is about a constant. That is finding 1 at term level rather than at
+statement level. (read for the projections and assignments; `derived` that no consumer weighs a
+value, because the consumers' bodies are not read here.)
+
+**What is not in this census.** Witness choices are different in kind. `exists_schedule`
+(`MixedCandidateAssembly.lean:82`, `:160`) obtains a schedule whose existence is proved, and
+`candidate_of_finite_stages` applies `Classical.choice` to the endpoint-extension propositions at
+`MixedCandidateAssembly.lean:172` and `:176`. Those select an object from a proved `Nonempty`;
+the statement fixes the object's properties, so no magnitude is left undetermined. The same
+three-family projection appears once more on the pre-glued path,
+`ActualStageEstimates.lean:347`, with `.choose` at `ActualStageEstimates.lean:362`–`:364`;
+`GluedStageEstimates.actualStageEstimates` (`GluedStageEstimates.lean:684`) is the one `witness`
+uses.
 
 ## 14. The endpoint branch is derived from the same estimates
 
@@ -336,4 +411,5 @@ constructed)
 - The per-mode bodies under `current_potential_bound` / `current_pressure_bound`. `unverified`.
 - `runData` (`ActualCandidateAssembly.lean:476`), `meanCycleInput` (`:483`), and everything
   under `ActualCandidateConstruction`: carrier, charts, wave sums. `unverified`.
-- Nothing compiled, and no ledger row moves. **No defect claimed.**
+- The inventory in §12.1 and the census in §13.1 are read at the assignment level; the per-mode
+  bodies beneath them are not. Nothing compiled, and no ledger row moves. **No defect claimed.**

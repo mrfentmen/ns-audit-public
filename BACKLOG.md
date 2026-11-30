@@ -2,8 +2,8 @@
 
 Created 30 November 2026. Twenty-five items, ordered by dependency rather than
 importance. Each item has a done-condition that a check or a document can
-verify, so "done" does not mean "felt finished". Ten are closed as of the
-second pass; fifteen remain.
+verify, so "done" does not mean "felt finished". Twelve are closed as of the
+third pass; thirteen remain.
 
 **Rules that bind every item.** No item may move a ledger count or edit a
 document frozen for readers at `92cbc06d`; where it would, it is marked
@@ -72,16 +72,22 @@ means it is the next tranche. `[blocked]` names what it waits on.
 
 ## The interior of the construction
 
-14. **`StageEstimates` field inventory.** Enumerate all twenty-four fields with
-    producer and whether the field is a value, an existence, or a bound.
-    Done when no field is unaccounted and the count is checked mechanically.
+14. **[done] `StageEstimates` field inventory.** `THEOREM_ASSEMBLY.md` §12.1 lists
+    all twenty-four fields with declaration line, kind (12 values, 7
+    properties, 3 bounds, 2 rates) and producer line; none is an existential.
+    `check_docs.py` compares the list, and its order, against
+    `MixedCandidateAssembly.lean`. Done when the count is mechanical — checked.
 15. **`actualStageEstimates` to each raw bound.** Trace the proof term from
     `GluedStageEstimates.lean:684` through `:402` to the three
     `RawStageBounds` producers. Done when each bound is traced to its producer
     and to the paper's §9 exponent.
-16. **`Classical.choose` census.** Every `∃ C` on the assembly path, with the
-    chosen object, its bound, and its consumer. Done when every choice is listed
-    and finding 1 has a term-level evidence table.
+16. **[done] `Classical.choose` census.** §13.1 lists the four nesting layers:
+    `choose_mode_constants` (`:467`), the two local mode bounds (`:489`, `:512`),
+    the two current bounds (`:627`, `:647`), and `represented_raw_bounds`
+    (`:350`) projected at `:391`–`:394`. The only constraints stated of the
+    three families are nonnegativity and their bounds;
+    `actualStageEstimates_ledger` (`:727`) records six `rfl` equalities and none
+    is about a constant. Done when finding 1 has a term-level table — checked.
 17. **Exponent and dimension audit.** Compare `physicalLoss`, `potentialLoss`
     and `pressureLoss` with the paper's printed §9 loss symbol by symbol. Done
     when each difference is stated, or the absence of one is.
