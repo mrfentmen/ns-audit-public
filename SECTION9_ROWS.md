@@ -3,7 +3,7 @@
 **Upstream.** `openai/NavierStokesAndEuler@f9e8bc5b38b6e212696e8a30e3e91517af887bbd`
 **Paper.** `.setup/paper/ns.txt` §9.1–§9.5
 **Audit.** `ns-audit-public@92cbc06d` (E92, E94, E133, E134, E139, E149)
-**Status.** `read` for §2–§4 and §6–§8; `derived` for §1 and for §2(b)–(c). Nothing compiled. No defect claimed.
+**Status.** `read` for §2–§6 and §8; `derived` for §1 and for §2(b)–(c). Nothing compiled. No defect claimed.
 
 §9 is where the construction stops being a formula and becomes an induction. The audit placed
 all eight rows at statement level. This pass asks the proof-term question instead: when a row says
@@ -116,24 +116,39 @@ which `LEADS.md` read to a single wave-class hypothesis on the actual source. Th
 because the paper's *stated conclusion* in both is the order arithmetic; the state construction is
 a different proposition's content.
 
-## 5. Lemma 9.7 — one threshold, and a clause that cannot be a theorem
+## 5. Lemma 9.7 — one threshold, one domain, and a count that has no subject
 
 Paper (`ns.txt:5669`): there is `q_big > 0`, independent of the correction stage and derivative
 order, such that every finite partial sum is well defined below it; each stage needs finitely many
 input derivatives; constants may depend on the stage.
 
-- The threshold is `ActualCandidateConstruction.qbig (B N0) := ChartScales.Q (firstBand B N0)`
+- **(a) The threshold.** `ActualCandidateConstruction.qbig (B N0) := ChartScales.Q (firstBand B N0)`
   (`:155`), with `qbig_pos` (`:157`) and `qbig_le_choice` (`:159`). The type carries the
   independence: there is no stage argument and no order argument to vary.
-- The one domain is `physicalDomain B N0` (`:189`), and `GermEndpointInputs.germ_stage_endpoints:316`
-  carries `Jstages : ∀ j, PhysicalJets h qbig (stages j)` — one `qbig` across the whole sequence.
-- Clause (b), "finitely many input derivatives", is **unstatable**: every Lean term is finite, so
-  the paper's assertion is that its per-stage estimate is a finite expression in finitely many jets,
-  which the kernel establishes by the term existing. E133 reached the same conclusion by search;
-  the type-level reason is stronger than the search.
+- **(b) The finite partial sums.** `physicalDomain B N0` (`:189`) is the common domain, and
+  `GermEndpointInputs.germ_stage_endpoints:316` carries
+  `Jstages : ∀ j, PhysicalJets h qbig (stages j)` — one `qbig` across the whole sequence. The finite
+  prefixes are `finiteVelocity` / `finitePressure` in `exact_physical_loss`
+  (`WholeDomainPhysicalStageTheorem.lean:154`), which quantifies `∀ J` on one
+  `physicalSublevel h (commonQ B N0)`. That is the paper's "every finite partial sum", and it is a
+  theorem, not a hypothesis.
+- **(c) Finitely many input derivatives.** **Unstatable.** Every Lean term is finite, so the paper's
+  assertion is that its per-stage estimate is a finite expression in finitely many jets, which the
+  kernel establishes by the term existing. E133 reached the same conclusion by search; the
+  type-level reason is stronger than the search.
 
-**Read** for (a) and the domain; **E133's finding** for (b), which is a category distinction and not
-a gap.
+**The concrete node.** The node is the proof term of `current_pressure_bound`
+(`GluedStageEstimates.lean:647`) at order `m`. The paper's clause says that term consumes finitely
+many input amplitude derivatives. It does: the pressure reconstruction (9.16) inverts the
+second-order `Q²A`, so the term's input orders are not its output order. But the count is a
+property of the term, not of the field. `StageEstimates.pressure_bound`
+(`MixedCandidateAssembly.lean:54`) is a bound at the same `m`, `RawStageBounds` carries one order
+index, and no declaration has the type “output order `m` consumes input order `m + k`”. That is
+the inexpressibility: no declaration is missing; the proposition has no subject. A reader can
+check it with (9.16), the record's type and the paper's sentence — the tree adds nothing that
+could carry the count.
+
+**Read** for (a) and (b); **E133's finding**, sharpened by the node above, for (c).
 
 ## 6. Lemma 9.8 — the printed loss is the definition; the error term is dropped, not bounded
 
@@ -153,6 +168,31 @@ Paper (`ns.txt:5734`): for every derivative order `m`, with `g_j = h j /10`,
 **Read.** The one thing not checked here is that `paperLoss`'s `max (finiteLoss) (fixedLoss)` is the
 `K_m` a later step needs; E134's caveat stands, and its answer is that the consumers take
 `paperJetLoss` itself.
+
+### 6.1 The three losses, symbol by symbol
+
+| Code | Formula | Paper symbol | Difference |
+|---|---|---|---|
+| `SharpPhysicalCarrier.derivativeCost h` (`:14`) | `1 + 3h/2` | `s_t` (9.19) | none |
+| `SharpPhysicalCarrier.physicalLoss h m` (`:16`) | `2A(h) + (m+1)(1+3h/2)` | `ℓ_m` (9.17) | none; `A(h) = 1/2 + h` (`CoordinateAlgebra.lean:18`) |
+| `PhysicalGraphBounds.waveLoss h m` (`:1322`) | `m(m+2) + m + hm/2 + 1` | none | quadratic in `m`, not `ℓ_m` |
+| `PhysicalMeanJetBounds.loss degree m` (`:132`) | `m(m+2) + 1 + degree` | none | quadratic; the mean-chart loss |
+| `PhysicalStageBounds.potentialLoss h h 0 m` (`:296`) | `max (waveLoss h m + h) (loss (A−1/2) m)` | `K_m`-shaped | not printed; the record's potential loss |
+| `PhysicalStageBounds.pressureLoss h (2A) 0 m` (`:303`) | `max (waveLoss h m + h) (loss (2A) m)` | `K_m`-shaped | mean degree `2A` matches the paper's `Q^{-2A}` pressure rescaling |
+| `PhysicalStageBounds.directLoss h 0 m` (`:300`) | `loss (A) m` | none | the direct angular mean |
+| `WholeDomainPhysicalStageTheorem.paperLoss` (`:147`) | `max (finiteLoss) (fixedLoss)` | `K_m` | the cumulative object; `paperJetLoss` sums it over `k ≤ m` |
+| `PhysicalClassBounds.physicalLoss h σ m` (`:446`) | `waveLoss h m − σ` | none | a different signature: the wave sum with an offset |
+| `PhysicalResidualJetBounds.physicalLoss h β m` (`:742`) | `loss (residualDegree h) m + βm` | none | the residual loss |
+
+**Reading.** Only `SharpPhysicalCarrier.physicalLoss` is the paper's `ℓ_m`, and it is exactly the
+printed formula: `2A` for the two physical rescalings, `(m+1)` for `m` derivatives plus the one
+recovery derivative, and `1+3h/2 = s_t` for every derivative. Since `s_t ≥ s_x = 1/2 + h/2` for
+`h ≥ 0`, charging every space–time derivative at the time rate is the safe direction, and the code
+matches it. The `max` losses in `PhysicalStageBounds` are not `ℓ_m`; they are `K_m`-shaped
+(quadratic in `m` through `graphLoss m = m(m+2)`) and are the losses the mixed record actually
+carries. The paper prints no formula for `K_m`, so there is no symbol to differ from; the tree's
+cumulative object is `paperLoss`, and `paperJetLoss` is the all-orders form. No ledger row moves:
+these are code facts about which loss is which, not a change of placement.
 
 ## 7. Proposition 9.9 — the summed field, in one application
 
@@ -181,7 +221,7 @@ does not need Lemma 9.7's `qbig`.
 | Proposition 9.3 | placed | read: the global cancellation *assumes* the per-copy identity; the copy-level theorem is the substantive one |
 | Proposition 9.5 | placed | read: `0.7` is a definition at `J = 0`; state existence is a different chain |
 | Proposition 9.6 | placed | read: `+1/10` is `cycle_wave_output`, an identity |
-| Lemma 9.7 | partial-inexpressible | read (a); (b) unstatable, confirmed at the type level |
+| Lemma 9.7 | partial-inexpressible | read (a), (b); (c) unstatable, with the concrete node in §5 |
 | Lemma 9.8 | placed | read: `ℓ_m` is the printed expression; `E` dropped because absorbed |
 | Proposition 9.9 | placed | read: one application of `selected_schedule`; not a stage limit |
 

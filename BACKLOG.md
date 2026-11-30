@@ -2,8 +2,8 @@
 
 Created 30 November 2026. Twenty-five items, ordered by dependency rather than
 importance. Each item has a done-condition that a check or a document can
-verify, so "done" does not mean "felt finished". Eighteen are closed as of the
-third pass; seven remain.
+verify, so "done" does not mean "felt finished". Twenty-two are closed as of the
+fourth pass; three remain.
 
 **Rules that bind every item.** No item may move a ledger count or edit a
 document frozen for readers at `92cbc06d`; where it would, it is marked
@@ -77,10 +77,13 @@ means it is the next tranche. `[blocked]` names what it waits on.
     properties, 3 bounds, 2 rates) and producer line; none is an existential.
     `check_docs.py` compares the list, and its order, against
     `MixedCandidateAssembly.lean`. Done when the count is mechanical — checked.
-15. **`actualStageEstimates` to each raw bound.** Trace the proof term from
-    `GluedStageEstimates.lean:684` through `:402` to the three
-    `RawStageBounds` producers. Done when each bound is traced to its producer
-    and to the paper's §9 exponent.
+15. **[done] `actualStageEstimates` to each raw bound.** §19 traces
+    `actualStageEstimates` (`:684`) through `stageEstimates_of_component_bounds`
+    (`:402`) and `represented_raw_bounds` (`:350`) to the three conjuncts and
+    assigns them at `:416`–`:418`. The A/P inputs are `current_potential_bound`
+    (`:627`) and `current_pressure_bound` (`:647`); the direct bound needs none.
+    Each bound's loss is identified as `K_m`-shaped, with the printed `ℓ_m` one
+    level up in `actual_increment_bound`. Done when each is traced — checked.
 16. **[done] `Classical.choose` census.** §13.1 lists the four nesting layers:
     `choose_mode_constants` (`:467`), the two local mode bounds (`:489`, `:512`),
     the two current bounds (`:627`, `:647`), and `represented_raw_bounds`
@@ -88,9 +91,11 @@ means it is the next tranche. `[blocked]` names what it waits on.
     three families are nonnegativity and their bounds;
     `actualStageEstimates_ledger` (`:727`) records six `rfl` equalities and none
     is about a constant. Done when finding 1 has a term-level table — checked.
-17. **Exponent and dimension audit.** Compare `physicalLoss`, `potentialLoss`
-    and `pressureLoss` with the paper's printed §9 loss symbol by symbol. Done
-    when each difference is stated, or the absence of one is.
+17. **[done] Exponent and dimension audit.** `SECTION9_ROWS.md` §6.1 compares
+    the three losses with `ℓ_m = 2A + (m+1)(1+3h/2)`: `physicalLoss` is
+    identical; `potentialLoss` and `pressureLoss` are `K_m`-shaped `max` losses
+    with no printed symbol; `paperLoss` is the cumulative object. Done when each
+    difference is stated — checked.
 18. **[done] Finite-stage witness body.** §16 reads
     `exists_candidate_witness_of_finite_stages` (`GermCandidateAssembly.lean:164`):
     the schedule is `E.exists_schedule` (`MixedCandidateAssembly.lean:67`), the
@@ -135,13 +140,14 @@ means it is the next tranche. `[blocked]` names what it waits on.
     (`MatchingDebtBounds.lean:510`) takes `N` as the derivative order of
     `SmallLogControl` (`TransitionRamp.lean:1275`), not the paper's phase. The
     rate is neither before nor after the patch; §8 records it absent.
-24. **Lemma 9.7 inexpressibility.** Give one concrete derivation-DAG node with
-    no Lean declaration, so the `partial-inexpressible` reason is reproducible
-    from the note alone. Done when a reader can check the gap without the tree.
-25. **Statement and inference reconciliation.** Map every clause of the paper's
-    Theorem 1.1 to `breakdownStatement` / `CandidateProperties` (including the
-    periodic corollary's use of the rest clause), then tie the sixteen steps of
-    `PROOF_STEPS.md` to one declaration each or mark them narrative. Done when
-    no clause and no step is unanchored. Any shrunken appendix bundle produced
-    by items 21–23 gets a dated, append-only note in `APPENDIX_ROWS.md`; no
-    ledger count moves.
+24. **[done] Lemma 9.7 inexpressibility.** §5 gives the node: the proof term of
+    `current_pressure_bound`, whose (9.16) inversion of the second-order `Q²A`
+    consumes input orders that are not its output order. No declaration states
+    the count; `pressure_bound` indexes one order. Done when the gap is
+    checkable from the note — checked.
+25. **[done] Statement and inference reconciliation.** §20 maps the twelve
+    `CandidateProperties` fields, records the three interval/convention
+    differences, follows the rest clause into `PeriodicPaperTheorem.lean:158`,
+    and tables all sixteen steps with one declaration each and its
+    `PROOF_STEPS` verdict. Records three citation slips in the frozen file
+    without editing it. Done when no clause and no step is unanchored — checked.

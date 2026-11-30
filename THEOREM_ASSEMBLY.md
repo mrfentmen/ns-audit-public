@@ -3,9 +3,9 @@
 **Upstream.** `openai/NavierStokesAndEuler@f9e8bc5b38b6e212696e8a30e3e91517af887bbd`
 **Paper.** `.setup/paper/ns.txt:29` (Theorem 1.1); contents list `.setup/paper/ns.txt:9`
 **Audit.** `ns-audit-public@92cbc06d` (E167)
-**Status.** `read` for the assembly chain in §§1–5 and the interior seam in §§11–12.1, 14, 16–18;
+**Status.** `read` for the assembly chain in §§1–5 and the interior seam in §§11–12.1, 14, 16–20;
 `derived` for the clause table in §4 and the producers' closure in §§13–13.1; `unverified` for
-the body named in §19. Nothing compiled. No defect claimed.
+the body named in §21. Nothing compiled. No defect claimed.
 
 §10 ends at the whole-space force. The per-section maps stop there, the appendices are in
 `APPENDIX_ROWS.md`, and the pressure chain is in the two pressure files. The one thing no map
@@ -190,10 +190,10 @@ The rest clause survives the dilation because `rescale` fixes time: the clause i
 
 ## 7. What this pass does not establish
 
-- **`unverified`:** the body listed in §19 — the per-mode bounds under
+- **`unverified`:** the body listed in §21 — the per-mode bounds under
   `current_potential_bound` / `current_pressure_bound`. §§11–14 read the seam and the
-  `StageEstimates` record; §§16–18 open the finite-stage witness, the endpoint branch and the
-  carrier.
+  `StageEstimates` record; §§16–20 open the finite-stage witness, the endpoint branch, the
+  carrier, the raw-bound producers and the statement reconciliation.
 - **No compile and no kernel replay.** The term was read, not replayed. The kernel evidence
   remains E72/E73/E75 at the pinned commit.
 - **No statement-level claim is revised.** `CROSSWALK.md`'s Theorem 1.1 row (E167) stays
@@ -501,10 +501,133 @@ Three scales carry the geometry:
 the scale are functions of `B` and `N0`, not additional choices. That is why `witness` takes only
 `hN`. The charts and wave sums under `ActualCandidateConstruction` are not read here; §19 says so.
 
-## 19. What Part II still does not open
+## 19. From the record to the three raw bounds
 
-§§16–18 opened the finite-stage witness, the endpoint branch and the carrier. What remains is the
-arithmetic under the two current bounds.
+`actualStageEstimates` (`GluedStageEstimates.lean:684`) is one call to
+`stageEstimates_of_component_bounds` (`:402`), which is one call to
+`represented_raw_bounds` (`:350`). That theorem returns `∃ CA CB CP` with nonnegativity and the
+three `RawStageBounds`; the record's three bound fields are those three conjuncts, assigned at
+`:416`–`:418`.
+
+| Record field | Bound on | Producer | Loss |
+|---|---|---|---|
+| `potential_bound` | `A` | `potential_bound` applied to `hbA` | `potentialLoss LA` |
+| `direct_bound` | `Bdirect` | `direct_bound`, with no input bound | `directLoss h 0` |
+| `pressure_bound` | `P` | `pressure_bound` applied to `hbP` | `pressureLoss LP` |
+
+The A and P inputs are not hypotheses of the assembly. `current_potential_bound` (`:627`) and
+`current_pressure_bound` (`:647`) supply `hbA` and `hbP`, with losses
+`PhysicalStageBounds.potentialLoss h h 0` and
+`PhysicalStageBounds.pressureLoss h (2 * CoordinateAlgebra.A h) 0`. The direct bound needs no
+`hb`: `direct_bound` proves it from the mean data alone. `actualStageEstimates` then rewrites the
+record's three loss fields to those same functions — `hA` and `hP` close by `max_self` — so the
+`max` in the component losses is not a leftover choice.
+
+**Code fact.** Each raw bound has the §9 shape “stage gain minus a loss with no stage argument”,
+which is Lemma 9.8's requirement. The loss is a `K_m`-shaped component loss, not the printed
+increment `ℓ_m`; `ℓ_m` is `SharpPhysicalCarrier.physicalLoss` (`:16`) and is consumed one level up
+in `actual_increment_bound` (`WholeDomainPhysicalStageTheorem.lean:114`). The cumulative prefix and
+residual loss is `paperLoss` (`WholeDomainPhysicalStageTheorem.lean:147`). The record has no
+increment field, so it carries the state bound the next stage consumes, not (9.17) directly.
+
+## 20. Theorem 1.1, clause by clause, and the sixteen steps
+
+### 20.1 The clause map
+
+`breakdownStatement` (`R3/ProblemStatement.lean:150`) is the paper's theorem with the competitor
+clause; `theorem_1_1` (`R3/Theorem.lean:46`) is its proof term. Every clause is a field of
+`CandidateProperties`, and every field has a producer:
+
+| Paper clause | Lean field | Discharged by |
+|---|---|---|
+| `f` smooth | `force_smooth` | `compactForce_smooth` (`R3/ActualCandidate.lean:67`) |
+| `f` compactly supported in `t > 0` | `force_support` | `PositiveTimeForce.force_tsupport_subset` (`R3/PositiveTimeForce.lean:61`) |
+| `K` compact | `support_compact` | `SpatialLocalization.supportCylinder` |
+| `u, p` smooth on `[0,1)` | `velocity_smooth`, `pressure_smooth` | `local_model_smooth` (`R3CompactCandidate.lean:112`) |
+| supports in `K`, `0 ≤ t < 1` | `velocity_support`, `pressure_support` | `R3CompactCandidate.lean:214`, `:224` |
+| `u(·,0) = 0` | `zero_initial_velocity` | the periodic field, restricted to the inner-cube germ |
+| `div u = 0` | `divergence_free` | `local_model_divergence` (`R3CompactCandidate.lean:125`) |
+| PDE on `[0,1)` | `navier_stokes` | `local_model_equation` (`R3CompactCandidate.lean:139`), zero case at `R3/ActualCandidate.lean:40` |
+| `sup ‖u(t)‖_L² < ∞` | `energy_bounded` | `CompactEnergy.uniform_finite_energy` (`R3/CompactEnergy.lean:343`) |
+| `limsup ‖u(t)‖_L∞ = ∞` | `speed_unbounded` | `local_model_unbounded` (`R3CompactCandidate.lean:162`) |
+| no global finite-energy competitor | `¬ Nonempty (GlobalFiniteEnergySolution ν f)` | `candidate_at_viscosity` (`R3/ViscosityScaling.lean:172`) and `normalized_global_solution` (`:182`) |
+
+Three differences are in the statement's shape, not in its content.
+
+1. **The PDE interval.** The paper writes (1.1) on `[0,1)`; `navier_stokes` is
+   `∀ t ∈ Ioo 0 1`. The residual is continuous on the closed half-domain — `u, p` are `C^∞` there
+   and `f` is smooth — so the `t = 0` identity follows by continuity. No field is missing; the
+   interval is open because the equation is differentiated only at positive times.
+2. **`limsup` versus pointwise.** `SpeedUnboundedAtOne` (`R3/ProblemStatement.lean:94`) says: for
+   every `M > 0` and every `δ > 0` there are `t ∈ (0,1)` with `1 − δ < t` and `x` with
+   `M < ‖u(t,x)‖`. For a continuous slice with compact support, `‖u(t)‖_L∞` is the spatial
+   supremum, so this is `limsup_{t↑1} ‖u(t)‖_L∞ = ∞`. The equivalence is not a separate
+   declaration; the two definitions are read as equivalent here.
+3. **The force class.** The paper's `f ∈ C_c^∞(R³ × (0,∞))` is a function on the open half-space;
+   the Lean field is `ContDiff ℝ ∞ f` on all of `R³ × R` plus `CompactPositiveTimeSupport`
+   (`tsupport f ⊆ Ioi 0 ×ˢ univ`). The zero extension is identified by
+   `CompactPositiveTimeSupport.eq_zero_of_nonpos`. That is the standard total-function encoding,
+   not an extra hypothesis.
+
+### 20.2 The rest clause and the periodic corollary
+
+The paper's Theorem 1.1 has no initial-rest clause. The tree proves a stronger statement,
+`theorem_1_1_with_initial_rest` (`R3/Theorem.lean:26`), which adds
+`∀ t, |t| ≤ 3/8 → u = p = 0`. `theorem_1_1` drops it at `:48` (the `_` in the `obtain`). It is
+not dead: `PeriodicPaperTheorem.periodic_corollary` (`:155`) destructures the strengthened tuple
+at `:158` and passes `hrest` to `compressedCandidate`; the compression needs the short-time
+vanishing. So the clause is a strengthening of Proposition 10.1 consumed by Corollary 10.6, not a
+clause of Theorem 1.1. No ledger row moves.
+
+### 20.3 The sixteen steps
+
+`PROOF_STEPS.md`'s verdicts are reused, not re-derived. The third column is the declaration the
+step actually reaches; every one of the sixteen is anchored, so none is marked narrative.
+
+| # | Paper | Lean | Verdict |
+|---|---|---|---|
+| 1 | Theorem 1.1 | `R3/Theorem.lean:46` | exact, on the path |
+| 2 | Proposition 10.1 | `PaperLocalization.lean:28` | exact, **off the theorem's path**: the path uses `R3/ActualCandidate.lean:143` |
+| 3 | Lemma 10.2 | `JointResidualLimits`; `LocalResidualFlatness`; `SpacetimeEndpoint.boundary_tensors_contDiff` | partial: the limit-tensor support clause |
+| 4 | Lemma 10.3 | `SpacetimeGluing.smoothExtension_contDiff`; `SpatialBorelExtension.rightExtension_contDiff` | exact |
+| 5 | Lemma 10.4 | `R3/IntegratedDissipation.lean:279` | exact |
+| 6 | Lemma 10.5 | `R3/WholeSpaceComparisonClosure.eq_of_pressure_flux_bound`; `CandidateBreakdown.lean:43` | composition |
+| 7 | Proposition 9.9 | `LocalPaperTheorem.local_theorem:179` | exact |
+| 8 | Proposition 9.3 | `ActualStageEstimates.RunData.result` | composition |
+| 9 | Lemma 9.7 | `ActualCandidateConstruction.lean:155`; `WholeDomainPhysicalStageTheorem.lean:154` | exact (a),(b); inexpressible (c) |
+| 10 | Lemma 9.8 | `SharpPhysicalCarrier.lean:16`; `ExponentLedger.gain` | exact |
+| 11 | Lemma 6.1 | `PartitionedCovariance.lean:323` | exact |
+| 12 | Lemma 6.2 | `TorusCoverDegree.card_liftedRectangles`; `TorusAverages.squareAverage_covering_iterate`; `CommonCoverClass.bandGeometry_argumentCost_le` | partial: the fourth sentence |
+| 13 | Proposition 7.2 | `PulseAmplitude`; `LinearWaveResidual` | partial: the map `f_m ↦ (t_m, π_m)` |
+| 14 | Corollary 7.3 | `CorrectionStep` | partial: the operator the corollary is about |
+| 15 | Proposition 7.6 | `SmoothCovariance`; `SignedCovariance` | partial: the map `Σ ↦ L_Σ` |
+| 16 | Proposition 5.3 | `BaseResidual.truncationResidual_rate`; `SlowExpansionResidual.divergence_slowVelocity_eq_zero` | exact |
+
+Step 2 is the one structural difference: `PaperLocalization` proves the paper's localization
+clauses, but `theorem_1_1` reaches those clauses through `ActualCandidate`, which builds the
+whole-space candidate directly. The two are consumers of the same construction, not the same
+proof term. §5 records the path.
+
+### 20.4 Three citation slips in the frozen step file
+
+These are documentation facts about `PROOF_STEPS.md` at public `92cbc06d`; the file is not edited.
+
+1. Step 1 says `breakdownStatement` has “five clauses” and then gives an eight-row table.
+   `CandidateProperties` has twelve fields. “Five” is a narrative count, not a ledger count; the
+   ledger's 74 is unaffected.
+2. Step 7 writes the local theorem's binders as `h q* Xa Xext C A D u p`. The actual binder is
+   `heatNormalization`, not `C` (`LocalPaperTheorem.lean:179`).
+3. Step 10 names `BaseResidual.physicalLoss`. `BaseResidual` has no loss declaration; the printed
+   `ℓ_m` is `SharpPhysicalCarrier.physicalLoss` (`:16`). The formula quoted in the step is correct.
+
+**Code fact.** No clause of Theorem 1.1 and no one of the sixteen steps is unanchored: each clause
+is a field with a producer, and each step is either a declaration or a named missing one. The
+reconciliation moves no ledger count and revises no statement-level label.
+
+## 21. What Part II still does not open
+
+§§16–20 opened the finite-stage witness, the endpoint branch, the carrier and the two
+reconciliations. What remains is the arithmetic under the two current bounds.
 
 - The per-mode bodies under `current_potential_bound` / `current_pressure_bound`. `unverified`.
 - The inventory in §12.1 and the census in §13.1 are read at the assignment level; the per-mode
