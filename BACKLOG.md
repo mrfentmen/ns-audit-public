@@ -1,9 +1,9 @@
 # Work backlog — ns-audit / ns-proof
 
-Created 30 November 2026. Twenty-five items, ordered by dependency rather than
+Created 30 November 2026. Twenty-six items, ordered by dependency rather than
 importance. Each item has a done-condition that a check or a document can
-verify, so "done" does not mean "felt finished". Twenty-four are closed as of the
-fourth pass; one remains.
+verify, so "done" does not mean "felt finished". Twenty-five are closed as of the
+fifth pass; one remains.
 
 **Rules that bind every item.** No item may move a ledger count or edit a
 document frozen for readers at `92cbc06d`; where it would, it is marked
@@ -28,8 +28,9 @@ means it is the next tranche. `[blocked]` names what it waits on.
    construction arguments, `StageEstimates`' twenty-four fields, the three
    chosen constant families, and the derived endpoint branch. Done when every
    new anchor resolves and §15 names what stays `unverified`.
-4. **[done] This backlog.** Twenty-five items with done-conditions, mirrored in
-   the session tracker. Done when both lists name the same items.
+4. **[done] This backlog.** Twenty-five items at creation, with done-conditions,
+   mirrored in the session tracker; item 26 was added in the fifth pass. Done
+   when both lists name the same items.
 5. **[done] One check entry point.** `check_all.py` runs the ledger check, the
    anchor check, the invariants check and the document lints with one exit
    status. Done when one command from a clean tree prints four ok lines and
@@ -156,3 +157,13 @@ means it is the next tranche. `[blocked]` names what it waits on.
     and tables all sixteen steps with one declaration each and its
     `PROOF_STEPS` verdict. Records three citation slips in the frozen file
     without editing it. Done when no clause and no step is unanchored — checked.
+26. **[done] The two current bounds' per-mode bodies.** `THEOREM_ASSEMBLY.md` §21
+    reads `current_potential_mode_bound` (`ActualCurrentParticularBounds.lean:873`)
+    and `current_pressure_mode_bound` (`:939`): the statement, the constant's
+    quantifier order, the nominal-annulus split, the zero-germ branch, the
+    `currentLoss` exponent, and the consumer chain through the harmonic sum
+    (`GluedStageEstimates.lean:489` / `:512`), `glued_bound_of_local` (`:454`) and
+    `weaken_bound` (`ActualPhysicalStageBounds.lean:130`). The two native bounds and
+    the two chart-copy bounds they apply stay `derived`. Done when each body is
+    followed to its exponent identity — checked. Item 7 (PDF sidecars) remains
+    blocked.

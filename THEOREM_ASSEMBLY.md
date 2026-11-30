@@ -3,9 +3,9 @@
 **Upstream.** `openai/NavierStokesAndEuler@f9e8bc5b38b6e212696e8a30e3e91517af887bbd`
 **Paper.** `.setup/paper/ns.txt:29` (Theorem 1.1); contents list `.setup/paper/ns.txt:9`
 **Audit.** `ns-audit-public@92cbc06d` (E167)
-**Status.** `read` for the assembly chain in §§1–5 and the interior seam in §§11–12.1, 14, 16–20;
-`derived` for the clause table in §4 and the producers' closure in §§13–13.1; `unverified` for
-the body named in §21. Nothing compiled. No defect claimed.
+**Status.** `read` for the assembly chain in §§1–5, the interior seam in §§11–12.1, 14, 16–20,
+and the per-mode bodies in §21; `derived` for the clause table in §4, the producers' closure in
+§§13–13.1, and the helper bounds beneath §21. Nothing compiled. No defect claimed.
 
 §10 ends at the whole-space force. The per-section maps stop there, the appendices are in
 `APPENDIX_ROWS.md`, and the pressure chain is in the two pressure files. The one thing no map
@@ -190,10 +190,12 @@ The rest clause survives the dilation because `rescale` fixes time: the clause i
 
 ## 7. What this pass does not establish
 
-- **`unverified`:** the body listed in §21 — the per-mode bounds under
-  `current_potential_bound` / `current_pressure_bound`. §§11–14 read the seam and the
-  `StageEstimates` record; §§16–20 open the finite-stage witness, the endpoint branch, the
-  carrier, the raw-bound producers and the statement reconciliation.
+- **`derived`, not replayed:** the two native bounds and the two chart-copy bounds that the
+  per-mode bodies in §21 apply — `actual_native_potential_bound`,
+  `actual_native_pressure_re_bound`, `vector_chart_physical_bound`,
+  `scalar_chart_physical_bound` — and the label/cover absorption
+  `CurrentParticularLabelBounds.local*_jet_bound_of_invariant`. The bodies' statements, branch
+  structure, exponent and consumers are read; those helper terms are named only.
 - **No compile and no kernel replay.** The term was read, not replayed. The kernel evidence
   remains E72/E73/E75 at the pinned commit.
 - **No statement-level claim is revised.** `CROSSWALK.md`'s Theorem 1.1 row (E167) stays
@@ -248,7 +250,8 @@ no new mathematical claim is asserted. **No defect is claimed.**
 
 The assembly above takes the §4–§9 work as one argument, `estimates`. This part opens that
 argument one level. It is a seam map, not a replay: it names the record, the two producers and
-the choices, and stops where the bodies start. §15 says exactly what stays `unverified`.
+the choices, and §21 follows the per-mode bodies to their exponent. §21 also names what stays
+`derived` beneath them.
 
 ## 11. One call, two arguments from the construction
 
@@ -354,8 +357,9 @@ epistemic — no constant is wrong, and the headline theorem mentions none. (rea
 
 The two quantitative producers are theorems, not hypotheses: `current_potential_bound` and
 `current_pressure_bound` close by rewriting `gain_le_current_exponent` against `currentLoss`
-(the last lines of both, at `GluedStageEstimates.lean:640–748`). Their per-mode bodies below
-`*_mode_bound` are not read here. (derived)
+(the last lines of both, at `GluedStageEstimates.lean:640–748`). §21 follows their per-mode
+bodies below `*_mode_bound`; those bodies are `read`, the native and chart-copy bounds they
+apply are `derived`.
 
 ### 13.1 The choice census on the assembly path
 
@@ -624,11 +628,94 @@ These are documentation facts about `PROOF_STEPS.md` at public `92cbc06d`; the f
 is a field with a producer, and each step is either a declaration or a named missing one. The
 reconciliation moves no ledger count and revises no statement-level label.
 
-## 21. What Part II still does not open
+## 21. The two current bounds, at body level
 
-§§16–20 opened the finite-stage witness, the endpoint branch, the carrier and the two
-reconciliations. What remains is the arithmetic under the two current bounds.
+`current_potential_bound` (`GluedStageEstimates.lean:627`) and `current_pressure_bound`
+(`GluedStageEstimates.lean:647`) are the last quantitative producers before the record. The
+assembly path calls the `ActualCurrentParticularBounds` mode bounds
+(`ActualCurrentParticularBounds.lean:873`, `ActualCurrentParticularBounds.lean:939`), not the
+`SharpCurrentParticularBounds` namesakes (`SharpCurrentParticularBounds.lean:203`,
+`SharpCurrentParticularBounds.lean:233`), which add a `(1+|log q|)^P` factor. The difference
+matters for reading the loss: the path in use has no logarithmic factor at mode level.
 
-- The per-mode bodies under `current_potential_bound` / `current_pressure_bound`. `unverified`.
-- The inventory in §12.1 and the census in §13.1 are read at the assignment level; the per-mode
-  bodies beneath them are not. Nothing compiled, and no ledger row moves. **No defect claimed.**
+**The statement.** For the potential mode, with the invariant `H` and `geometricThreshold ≤ N0`
+fixed,
+
+```lean
+∃ C : ℝ, 0 ≤ C ∧ ∀ (l : Label B N0) (n : ℕ), 4 ≤ n →
+  ∀ w ∈ ValidDyadicBandCover.band h n, physicalQ h w ≤ 1 →
+  ‖iteratedFDeriv ℝ m (localPotentialMode (particularState x) l j n) w‖ ≤
+    C * physicalQ h w ^ (h * ((1 / 2 + σ) + 1 / 2) - currentLoss h (2 * h) m)
+```
+
+`C` is fixed before the label, the band and the point. The pressure statement is the same with
+`currentLoss (2 * CoordinateAlgebra.A h) (2 * h) m`; `currentLoss` is
+`degree + ρ * m + graphLoss m + 1` (`ActualCurrentParticularBounds.lean:392`).
+
+**The body** (`ActualCurrentParticularBounds.lean:873`, pressure at
+`ActualCurrentParticularBounds.lean:939`):
+
+1. Three projections of the invariant: carriers, input support, source class.
+2. `actual_native_potential_bound` returns `A`, `p` and the native jets
+   `≤ A * Q n ^ (h * ((1/2+σ)+1/2) − 2*h*m) * S n ^ p` on the native domain.
+3. `vector_chart_physical_bound` transfers those jets to the physical mode at
+   `(h, commonGap n)` and returns the single constant `C`. The native-to-physical gap is bounded
+   by `commonGap_bound`.
+4. One case split, on whether the profile radius lies in the nominal interval
+   `Icc leftRadius rightRadius`:
+   - inside: choose the chart, build `SmoothNear`, apply `native_bound_on_closed` to move the
+     native jets onto the chart point, establish `q/2 ≤ Q n ≤ 2q`, apply the chart bound,
+     rewrite along the germ `localPotentialMode_germ`, and close the exponent identity by
+     `unfold currentLoss; ring`;
+   - outside: `current_mode_annulus` supplies a zero germ, so the jet is zero and the right side
+     is nonnegative.
+
+The pressure body is the same with `actual_native_pressure_re_bound`,
+`scalar_chart_physical_bound`, the `.2` half of `current_mode_annulus`, and one `neg_mul`
+rewrite for the sign of `localPressureMode`.
+
+**The body's only arithmetic is the exponent identity.** Every size estimate is in the two named
+bounds; the body composes them and matches the exponent. This is a real closure of the item §7
+used to mark `unverified`, and it is narrow: the native bound and the chart-copy bound are
+applied, not replayed.
+
+**The consumer chain, in order.**
+
+| Step | Declaration | What it does |
+|---|---|---|
+| per mode | `ActualCurrentParticularBounds.lean:873` / `ActualCurrentParticularBounds.lean:939` | one constant per wave number; uniform in label, band and point |
+| harmonic sum | `GluedStageEstimates.lean:489` / `GluedStageEstimates.lean:512` | `2250 * ∑ k ∈ modes, C k`; absorbs labels and bands through `local*_jet_bound_of_invariant` |
+| glue | `GluedStageEstimates.lean:454` | a compatible family and a per-band bound give one `Bound` on the glued field |
+| weaken | `ActualPhysicalStageBounds.lean:130` | `gain_le_current_exponent` (`GluedStageEstimates.lean:593`) and `current_potential_loss_le` (`GluedStageEstimates.lean:616`) / `current_pressure_loss_le` (`GluedStageEstimates.lean:622`) move the exponent to `gain − potentialLoss` / `gain − pressureLoss` |
+
+**The bridge.** `current_loss_le_wave` (`GluedStageEstimates.lean:606`) proves, for `h < 1/2`,
+
+```lean
+degree + (2 * h) * m + graphLoss m + 1 ≤ waveLoss h m + degree
+```
+
+so the current loss sits inside the original wave loss. `current_potential_loss_le` and
+`current_pressure_loss_le` instantiate it at `degree = h` and `2 * A h`. This is why the record's
+loss fields close by `max_self` (§19): the exponent is a `K_m`-shaped component loss, not a new
+loss. The printed `ℓ_m` is still one level up, in `SharpPhysicalCarrier.physicalLoss` (§19).
+
+**Constants.** The mode constant is the product of the native constant and the
+`vector_chart_physical_bound` constant, whose majorant is factored by
+`mode_majorant_factorization` (private, same file) into `2^m * A * m! * (1+H)^m * B^m` times the
+two scale powers. The glued constant is `2250 * ∑ C k` over the residual band's modes. They are
+chosen once per mode by `choose_mode_constants` (`GluedStageEstimates.lean:467`), fixed before
+the label and band, and never compared with a printed constant. That is finding 1 at the last
+quantitative step: the term proves the bound has the paper's shape; the kernel does not weigh
+the constant.
+
+**What stays `derived`.**
+
+- `actual_native_potential_bound` and `actual_native_pressure_re_bound`: applied, not replayed.
+- `vector_chart_physical_bound` and `scalar_chart_physical_bound`: applied, not replayed.
+- `CurrentParticularLabelBounds.localPotential_jet_bound_of_invariant` and its pressure
+  counterpart: applied, not replayed.
+
+**Code fact.** The A and P inputs of the record are reached without an added analytic
+hypothesis: the only inputs are the invariant projections and `geometricThreshold ≤ N0`; the only
+case split is the nominal annulus; the branch outside it is a zero germ, not an estimate.
+Nothing compiled; no kernel replay; no ledger row moves. **No defect claimed.**
