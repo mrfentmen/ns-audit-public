@@ -85,4 +85,4 @@ The Euler development was outside this audit until E79. That entry now runs its 
 
 Independent commentary, not affiliated with OpenAI. The upstream repository's own licence governs its code; the audit documents are the authors' own work.
 
-<!-- ledger: placed=40 weaker=1 partial_unread=32 partial_inexpressible=1 unplaced=0 total=74 -->
+<!-- ledger: placed=40 cited=0 weaker=1 partial_unread=32 partial_inexpressible=1 unplaced=0 total=74 -->

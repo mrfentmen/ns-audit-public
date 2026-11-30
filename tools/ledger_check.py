@@ -6,8 +6,8 @@ a count and the result names behind it. `NEXT.md`'s queue table is the work
 order for the unplaced rows. Every document that quotes the counts carries one
 sentinel line
 
-    <!-- ledger: placed=34 weaker=1 partial_unread=6 partial_inexpressible=1 unplaced=32 total=74 -->   (Markdown)
-    % ledger: placed=34 weaker=1 partial_unread=6 partial_inexpressible=1 unplaced=32 total=74         (TeX)
+    <!-- ledger: placed=34 cited=0 weaker=1 partial_unread=6 partial_inexpressible=1 unplaced=32 total=74 -->   (Markdown)
+    % ledger: placed=34 cited=0 weaker=1 partial_unread=6 partial_inexpressible=1 unplaced=32 total=74         (TeX)
 
 This script fails if
 
@@ -140,7 +140,7 @@ PDF_SOURCES = [
 
 NAME = re.compile(r"^(?:Theorem|Lemma|Proposition|Corollary)\s+(?:[0-9]+|[A-Z])\.(?:[0-9]+)$")
 SENTINEL = re.compile(
-    r"ledger:\s*placed=(\d+)\s+weaker=(\d+)\s+partial_unread=(\d+)"
+    r"ledger:\s*placed=(\d+)\s+cited=(\d+)\s+weaker=(\d+)\s+partial_unread=(\d+)"
     r"\s+partial_inexpressible=(\d+)\s+unplaced=(\d+)\s+total=(\d+)"
 )
 ATTRIBUTION = re.compile(r"\s*\((?:E\d+)(?:,\s*E\d+)*\)\s*$")
@@ -362,6 +362,7 @@ def main() -> int:
 
     expected = (
         counts["placed"],
+        rows["cited"][0],
         counts["weaker"],
         counts["partial_unread"],
         counts["partial_inexpressible"],
@@ -383,7 +384,7 @@ def main() -> int:
             if hit != expected:
                 problems.append(
                     f"{doc}: sentinel {hit} != table {expected} "
-                    "(placed, weaker, partial_unread, partial_inexpressible, unplaced, total)"
+                    "(placed, cited, weaker, partial_unread, partial_inexpressible, unplaced, total)"
                 )
 
     for doc in NARRATIVE_SUMMARIES:

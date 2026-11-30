@@ -76,4 +76,4 @@ bundle is false. The distinction is the one the whole audit keeps:
   kernel and build results are not read as statement-level findings. Polish, not a claim change.
 - **Reviewer log.** Recipients, dates, versions sent, and replies. Empty until a person replies.
 
-<!-- ledger: placed=40 weaker=1 partial_unread=32 partial_inexpressible=1 unplaced=0 total=74 -->
+<!-- ledger: placed=40 cited=0 weaker=1 partial_unread=32 partial_inexpressible=1 unplaced=0 total=74 -->

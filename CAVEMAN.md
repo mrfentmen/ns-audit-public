@@ -961,4 +961,4 @@ One thing has not changed and caveman keeps saying it: **placed means a declarat
 
 *Source: `MANUSCRIPT.tex` and `PHASE2-FINDINGS.md`, at commit `f9e8bc5`, plus the audit log through E170. If this file and the paper disagree, the paper is right and caveman is wrong.*
 
-<!-- ledger: placed=40 weaker=1 partial_unread=32 partial_inexpressible=1 unplaced=0 total=74 -->
+<!-- ledger: placed=40 cited=0 weaker=1 partial_unread=32 partial_inexpressible=1 unplaced=0 total=74 -->

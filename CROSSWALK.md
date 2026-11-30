@@ -619,4 +619,4 @@ Appendices A–C and §§4–5 — are partial-unread: each names the declaratio
 of the paper's statement and the bundle that has no single declaration. That is category 2,
 not a defect. No result is unplaced.
 
-<!-- ledger: placed=40 weaker=1 partial_unread=32 partial_inexpressible=1 unplaced=0 total=74 -->
+<!-- ledger: placed=40 cited=0 weaker=1 partial_unread=32 partial_inexpressible=1 unplaced=0 total=74 -->

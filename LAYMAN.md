@@ -529,4 +529,4 @@ There are three versions of this work. The formal paper is the record. The cavem
 
 Nothing here replaces the paper. Every claim in this file is a restatement of one in `MANUSCRIPT.tex`, and the citations that let you check it are there, not here.
 
-<!-- ledger: placed=40 weaker=1 partial_unread=32 partial_inexpressible=1 unplaced=0 total=74 -->
+<!-- ledger: placed=40 cited=0 weaker=1 partial_unread=32 partial_inexpressible=1 unplaced=0 total=74 -->
