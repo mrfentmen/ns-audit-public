@@ -12,9 +12,9 @@ near-zero moments (A.2); the heat exterior's endpoint jets (A.4, A.6) and the fl
 its printed `1/2` (A.9); the axis series with its differential equation (B.1), its scaled solution
 (B.2), its model bounds (B.3), its exit (B.5) and its common analytic rectangle (B.6); and the
 stress cone, first as a compact loop family (C.1), then restored after a radial patch (C.2), then
-tested (C.3). Every one of those now has a declaration at a cited line. Five rows are the paper's
-statement outright. The other seventeen are the display's *bundle* — a conjunction of clauses the
-tree proves one by one, or a normalisation it never states — and each row below names which.
+tested (C.3). Every one of those now has a declaration at a cited line. Five rows have every
+clause declared. The other seventeen are missing at least one — a conjunction of clauses the tree
+does not assemble, or a normalisation it never states — and each row below names which.
 
 **To check a row in five minutes.** Open the anchor and read the declaration's statement. Read the
 paper line. If the label says `partial`, search the module for the missing object; if it is absent,

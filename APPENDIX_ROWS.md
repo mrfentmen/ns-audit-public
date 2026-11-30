@@ -388,6 +388,10 @@ The one item not a separate declaration is the product `Epow · H`: `physicalPro
 factor, the power is the `s^{−A}` displayed by `radialProfile_source_formula`, and the product is
 `ContDiffOn.mul`. That is a two-factor composition, not a missing estimate. The label moves, and
 this folder's count moves from four placed / eighteen partial to five / seventeen.
+`CROSSWALK.md`'s A.6 row stays `partial-unread`, because its criterion is a single declaration
+stating the paper's bundle and no such declaration exists; this row's `placed` means every clause
+has a declaration. The two labels answer different questions, as §5's ledger note says for A.4,
+B.2, B.10 and C.2.
 
 **B.10 — three clauses, none placed as stated.** (i) The (B.40) order: no declaration enumerates
 it. The tree's floors are `exists_axis_stage` (`NominalProfile.lean:128`), and the no-reselection
