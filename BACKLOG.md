@@ -1,0 +1,114 @@
+# Work backlog — ns-audit / ns-proof
+
+Created 30 November 2026. Twenty-five items, ordered by dependency rather than
+importance. Each item has a done-condition that a check or a document can
+verify, so "done" does not mean "felt finished".
+
+**Rules that bind every item.** No item may move a ledger count or edit a
+document frozen for readers at `92cbc06d`; where it would, it is marked
+**blocked** and stays queued. No item may add a claim that upstream proves
+something false. `read` still means statement and proof term followed; `derived`
+still means reconstructed from statements; `unverified` still means named only.
+
+**Status.** `[done]` means the done-condition was checked in this pass. `[next]`
+means it is the next tranche. `[blocked]` names what it waits on.
+
+## Numeration and checks
+
+1. **[done] `check_invariants.py`.** The handoff §7 invariants as one script:
+   the appendix's twenty-two row ids, both pins in the appendix, the upstream
+   pin and no-defect sentence in the two-page front door, the no-defect rule in
+   `README.md`, and the two checked-out clone pins. Done when the script passes
+   on the real tree and fails on a copy with one appendix row renamed.
+2. **[done] `ns-proof` under version control.** Local repository, branch `main`,
+   no remote. Done when `git status --short` is clean and the first commit
+   contains every document plus both checkers.
+3. **[done] Theorem 1.1 interior seam.** `THEOREM_ASSEMBLY.md` §§11–15: the two
+   construction arguments, `StageEstimates`' twenty-four fields, the three
+   chosen constant families, and the derived endpoint branch. Done when every
+   new anchor resolves and §15 names what stays `unverified`.
+4. **[done] This backlog.** Twenty-five items with done-conditions, mirrored in
+   the session tracker. Done when both lists name the same items.
+5. **[next] One check entry point.** `check_all.py` runs the ledger check, the
+   anchor check, and the invariants check with one exit status. Done when one
+   command from a clean tree prints three ok lines and returns 0 only if all
+   three pass.
+6. **Narrative-count guard.** `ledger_check.py` validates rows and sentinels but
+   not prose sentences quoting counts. Extend it so any quoted count in
+   `MANUSCRIPT.tex` / `CAVEMAN.md` / `LAYMAN.md` must equal the ledger sentinel.
+   Done when a planted "thirty-two" in a narrative sentence fails.
+7. **PDF guard beyond the front door.** The sidecar-hash and commit-order check
+   covers `UNIQUENESS_PROOF_MAP_SHORT.pdf` only. Add sidecars for `CAVEMAN.pdf`,
+   `LAYMAN.pdf` and `MANUSCRIPT.pdf`. Blocked on: the typeset workflow mapping
+   each PDF to its source. Done when a stale PDF fails the check.
+8. **`cited=0` in the sentinel.** The zero-count `cited-unchecked` row sits
+   outside the machine-readable sentinel. Add it to the regex and to all seven
+   documents in one commit. Done when a sentinel missing the field fails.
+9. **Public-hash lint.** Every 7–12 hex token in a published document must
+   resolve in `.tmp-public` or be the pinned upstream hash. Done when a planted
+   private commit (`7828240`) fails and the current tree passes.
+10. **Forbidden Euler wording lint.** Fail if a published document says the
+    formal Euler class is larger, smaller, weaker or stronger than the paper's,
+    or claims a mathematical error. Done when the exact pre-`8d30358` phrasing
+    fails.
+11. **E-number integrity.** Every `E<n>` cited in `README.md` / `MANUSCRIPT.tex`
+    exists in `AUDIT_LOG.md`, and the entries are unique. Done when a planted
+    `E999` fails.
+12. **Named spot-check of the six exact placements.** Check declarations by
+    name, not just line: `bumpMomentMatrix_det_ne_zero`, `exists_smooth_same_branch`,
+    `exists_factor_on_rectangle`, `exists_local_family_with_margin`,
+    `local_theorem`, and the Lemma 4.11 declaration. Done when all six resolve
+    at the pin and a removed name fails.
+13. **Appendix index/detail parity.** Row ids and labels in
+    `APPENDIX_FRONT_DOOR.md` must match `APPENDIX_ROWS.md`. Done when a label
+    changed in one file only fails.
+
+## The interior of the construction
+
+14. **`StageEstimates` field inventory.** Enumerate all twenty-four fields with
+    producer and whether the field is a value, an existence, or a bound.
+    Done when no field is unaccounted and the count is checked mechanically.
+15. **`actualStageEstimates` to each raw bound.** Trace the proof term from
+    `GluedStageEstimates.lean:684` through `:402` to the three
+    `RawStageBounds` producers. Done when each bound is traced to its producer
+    and to the paper's §9 exponent.
+16. **`Classical.choose` census.** Every `∃ C` on the assembly path, with the
+    chosen object, its bound, and its consumer. Done when every choice is listed
+    and finding 1 has a term-level evidence table.
+17. **Exponent and dimension audit.** Compare `physicalLoss`, `potentialLoss`
+    and `pressureLoss` with the paper's printed §9 loss symbol by symbol. Done
+    when each difference is stated, or the absence of one is.
+18. **Finite-stage witness body.** Read `exists_candidate_witness_of_finite_stages`
+    (`GermCandidateAssembly.lean:164`) and the schedule selection behind
+    `StageEstimates.exists_schedule`. Done when the finite-stage choice, the
+    doubling clause and the two vanishing-jet clauses are each anchored.
+19. **Endpoint branch body.** Read `actual_germ_stage_endpoints_of_estimates`
+    and confirm its hypotheses are exactly `estimates` plus the field data.
+    Done when the hypothesis list is enumerated from the proof term.
+20. **Carrier data.** Read `runData` / `meanCycleInput` and the
+    `ActualCandidateConstruction` carrier, charts and wave sums only as far as
+    needed to name the geometric threshold's role. Done when `qbig`,
+    `firstBand` and `geometricThreshold` each have a definition anchor and a
+    stated role.
+
+## The appendix rows still open
+
+21. **A.4 / A.6 heat exterior.** Read `AppendixHeatResults.lean` and decide
+    whether the missing order clause is a bundle of proved pieces or a missing
+    statement. Done when each missing clause is anchored or recorded absent.
+22. **B.10 nominal profile.** Read `NominalProfile.lean:128` and `:2481`;
+    narrow the `(B.40)` order and the `log(X/X_R) = −5` clauses. Done when each
+    is placed or recorded absent.
+23. **C.2 modulated exterior.** Read `ModulatedExterior.lean:28–115` and decide
+    whether the `O(N⁻¹)` rate is proved before or only after the radial patch.
+    Done when the row's label is justified at proof-term level.
+24. **Lemma 9.7 inexpressibility.** Give one concrete derivation-DAG node with
+    no Lean declaration, so the `partial-inexpressible` reason is reproducible
+    from the note alone. Done when a reader can check the gap without the tree.
+25. **Statement and inference reconciliation.** Map every clause of the paper's
+    Theorem 1.1 to `breakdownStatement` / `CandidateProperties` (including the
+    periodic corollary's use of the rest clause), then tie the sixteen steps of
+    `PROOF_STEPS.md` to one declaration each or mark them narrative. Done when
+    no clause and no step is unanchored. Any shrunken appendix bundle produced
+    by items 21–23 gets a dated, append-only note in `APPENDIX_ROWS.md`; no
+    ledger count moves.

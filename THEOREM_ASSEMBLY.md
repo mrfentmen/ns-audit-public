@@ -1,0 +1,339 @@
+# The Theorem 1.1 assembly at proof-term level
+
+**Upstream.** `openai/NavierStokesAndEuler@f9e8bc5b38b6e212696e8a30e3e91517af887bbd`
+**Paper.** `.setup/paper/ns.txt:29` (Theorem 1.1); contents list `.setup/paper/ns.txt:9`
+**Audit.** `ns-audit-public@92cbc06d` (E167)
+**Status.** `read` for the assembly chain in §§1–5 and the interior seam in §§11–12, 14;
+`derived` for the clause table in §4 and the producers' closure in §13; `unverified` for the
+bodies named in §15. Nothing compiled. No defect claimed.
+
+§10 ends at the whole-space force. The per-section maps stop there, the appendices are in
+`APPENDIX_ROWS.md`, and the pressure chain is in the two pressure files. The one thing no map
+opens is the top of the dependency term: `theorem_1_1` itself. This file opens it.
+
+The assembly is the only place where an extra hypothesis could hide, because it is the only
+place that could take the §4–§9 construction as an assumption. **It does not.** The proof term
+adds nothing to the paper's hypothesis, `ν > 0`.
+
+---
+
+## 0. There is no section after §10
+
+The paper's contents list runs 1–10 and then Appendices A–C (`ns.txt:9`). There is no §11 and
+no §12. "Sections after 10" therefore has no referent; the only unopened item at proof-term
+level is the assembly. This is why the file is not called `SECTION11_ROWS.md`.
+
+§10's six rows are in `SECTION10_ROWS.md`. Nothing here re-opens them.
+
+## 1. The term is four lines
+
+`theorem_1_1` (`R3/Theorem.lean:46`):
+
+```lean
+theorem theorem_1_1 : ProblemStatement.breakdownStatement := by
+  intro ν hν
+  obtain ⟨u, p, f, K, hc, hg, _⟩ := theorem_1_1_with_initial_rest ν hν
+  exact ⟨u, p, f, K, hc, hg⟩
+```
+
+`breakdownStatement` (`R3/ProblemStatement.lean:150`) is
+
+```lean
+def breakdownStatement : Prop :=
+  ∀ ν : ℝ, 0 < ν →
+    ∃ u : VelocityField, ∃ p : PressureField, ∃ f : VelocityField, ∃ K : Set Space,
+      CandidateProperties ν u p f K ∧ ¬ Nonempty (GlobalFiniteEnergySolution ν f)
+```
+
+so the proof is the whole theorem: introduce `ν` and `0 < ν`, obtain the strengthened tuple at
+that `ν`, and keep the first two conjuncts. The third conjunct — the initial rest clause — is
+dropped by the `_` at `R3/Theorem.lean:48`.
+
+`theorem_1_1` adds no hypothesis, no case split on `ν`, and no second construction. Everything
+below it is either the `ν = 1` candidate or the dilation.
+
+## 2. The construction happens once, at `ν = 1`
+
+`theorem_1_1_with_initial_rest` (`R3/Theorem.lean:26`) proves the same conclusion plus
+`∀ t, |t| ≤ 3/8 → u = p = 0`. Its construction step is `ν = 1` only:
+
+| Paper clause of Theorem 1.1 | Produced at `ν = 1` by | Transported to `ν` by |
+|---|---|---|
+| `f` smooth, compactly supported in `t > 0` | `PositiveTimeForce.force` (`R3/PositiveTimeForce.lean:46`), smoothness `R3/PositiveTimeForce.lean:49`, support `R3/PositiveTimeForce.lean:61` | `scaledVelocity ν f`; `rescale_smooth`, `CompactPositiveTimeSupport.spatialScale` |
+| `K` compact | `SpatialLocalization.supportCylinder`, through `R3/ActualCandidate.lean:51` | `(fun x => √ν • x) '' K`, an image of a compact set |
+| `u, p` smooth on `[0,1)` | periodic `velocity_smooth`, `pressure_smooth` through `R3CompactCandidate.lean:179` | `rescale_smooth_on` |
+| PDE at `ν`, divergence, zero datum | `navier_stokes`, `divergence_free`, `zero_initial_velocity` at `ν = 1` | `rescale_residual` (`R3/ViscosityScaling.lean:82`) |
+| supports in `K` for `0 ≤ t < 1` | `localized_velocity_tsupport` / `localized_pressure_tsupport` (`R3/ActualCandidate.lean:51`, `:59`) | `tsupport_spatialScale_subset` (`R3/SpatialSupportScaling.lean:24`) |
+| finite `L²` sup | `CompactEnergy.uniform_finite_energy` (`R3/CompactEnergy.lean:343`) | `UniformFiniteEnergy.spatial_smul` (`R3/SpatialEnergyScaling.lean:40`) |
+| `limsup ‖u‖_L∞ = ∞` | periodic `speed_unbounded`, consumed by `local_model_unbounded` (`R3CompactCandidate.lean:162`) | `rescale_speed_unbounded` (`R3/ViscosityScaling.lean:93`) |
+| no global finite-energy competitor | `no_global_solution_one` (`R3/CandidateBreakdown.lean:43`) | `normalized_global_solution` (`R3/ViscosityScaling.lean:182`) |
+
+The refinement at `R3/Theorem.lean:33` names exactly the four scaled objects and
+`candidate_at_viscosity hc hν` (`R3/ViscosityScaling.lean:172`), which is `rescale_candidate`
+(`:103`) at `a = √ν`. All twelve `CandidateProperties` fields are carried by that one theorem.
+
+**Code fact.** Within this proof term there is no construction at `ν ≠ 1`. A reader who wants
+to audit the fields can do it at viscosity one and then check one homogeneity computation.
+
+## 3. The scaling is an equivalence, so the competitor is transported rather than re-compared
+
+`rescale a b` fixes time and acts by `a • g (t, b • x)` (`R3/ViscosityScaling.lean:24`). The
+seven identities that make it a symmetry of the equation are all one-liners and all stated
+with explicit factors:
+
+| Object | Factor | Anchor |
+|---|---|---|
+| `temporalDerivative` | `a` | `R3/ViscosityScaling.lean:38` |
+| `spatialDerivative` | `a * b` | `R3/ViscosityScaling.lean:44` |
+| `spatialDivergence` | `a * b` | `R3/ViscosityScaling.lean:51` |
+| `advection` | `a ^ 2 * b` | `R3/ViscosityScaling.lean:55` |
+| `pressureGradient` | `a * b` | `R3/ViscosityScaling.lean:62` |
+| `spatialLaplacian` | `a * b ^ 2` | `R3/ViscosityScaling.lean:69` |
+| residual at `a²μ` | `a` | `R3/ViscosityScaling.lean:82` |
+
+With `b = a⁻¹` and `a = √ν`, the Laplacian factor is `√ν · ν⁻¹ = ν⁻¹ᐟ²` and the viscosity
+coefficient is `a² · 1 = ν`. That is the whole general-viscosity step.
+
+The competitor side is the same symmetry inverted. `rescale_global_solution`
+(`R3/ViscosityScaling.lean:141`) sends a viscosity-`μ` solution to viscosity `a²μ`;
+`normalized_global_solution` (`:182`) applies it with `a = (√ν)⁻¹`, proves
+`(√ν)⁻¹ ^ 2 * ν = 1`, and proves the force returns to `f` by `funext`. The proof at
+`R3/Theorem.lean:35` is then
+
+```lean
+rintro ⟨v⟩
+exact hc.no_global_solution_one ⟨normalized_global_solution hν v⟩
+```
+
+so the contradiction is produced at `ν = 1` and nowhere else.
+
+**Code fact.** `WholeSpaceUniqueness.classical_uniqueness_on_Icc`
+(`R3/WholeSpaceUniqueness.lean:30`) states the comparison at `navierStokesResidual 1`. There is
+no comparison theorem at general `ν`. At general `ν` the only comparison used is the normalized
+one, which is legitimate because the scaling is invertible and preserves the competitor class —
+no support, decay, or pressure-growth condition is added to `v` by the normalization.
+
+The energy transport factor is displayed, not existential: `‖a‖² * |(b ^ 3)⁻¹|`
+(`R3/SpatialEnergyScaling.lean:40`). This is one place where the audit's finding 1 does not
+apply to the *transport*: the factor is a formula. The constant it multiplies is still the
+Gronwall constant of `uniform_finite_energy`, which is existential like every other `∃ C`.
+
+## 4. The `ν = 1` candidate: what is inherited and what is re-proved
+
+`ActualCandidate.of_localized_fields` (`R3/ActualCandidate.lean:78`) builds the whole-space
+candidate from the periodic one. It is `R3CompactCandidate.of_localized_fields`
+(`R3CompactCandidate.lean:248`), which is `of_periodic_local_model` (`:179`) applied to the
+three local-equality and support lemmas (`:231`, `:240`, `:214`, `:224`).
+
+| `CandidateProperties` field | Source |
+|---|---|
+| `velocity_smooth`, `pressure_smooth` | `local_model_smooth` (`R3CompactCandidate.lean:112`) |
+| `support_compact`, `velocity_support`, `pressure_support` | `SpatialLocalization.supportCylinder`; `:214`, `:224` |
+| `force_smooth` | `compactForce_smooth` (`R3/ActualCandidate.lean:67`) |
+| `force_support` | `PositiveTimeForce.force_tsupport_subset` (`R3/PositiveTimeForce.lean:61`) |
+| `zero_initial_velocity` | periodic field, restricted through the inner-cube germ |
+| `divergence_free` | `local_model_divergence` (`R3CompactCandidate.lean:125`) |
+| `navier_stokes` | `local_model_equation` (`R3CompactCandidate.lean:139`), with the `t < 3/8` case proved zero on both sides (`R3/ActualCandidate.lean:40`) |
+| `energy_bounded` | **`CompactEnergy.uniform_finite_energy` (`R3/CompactEnergy.lean:343`)** |
+| `speed_unbounded` | `local_model_unbounded` (`R3CompactCandidate.lean:162`) |
+
+**This is the substantive finding of the pass.** The periodic `CandidateProperties`
+(`ProblemStatement.lean:101`) has eleven fields; none of them is an energy bound. The whole-space
+energy clause is not inherited from the construction. It is proved separately from the actual
+PDE, compact support and zero datum, by the Gronwall estimate of `uniform_finite_energy`, whose
+proof produces the explicit bound `(1 / 2) * (C * Real.exp 1)`.
+
+So the division of labour in the code is: §§4–9 produce smoothness, the equation and the speed
+blowup; §10's energy bound is re-derived at the whole-space level for those same fields. That is
+a code fact about where the clause is proved, not a gap — the paper does the same thing in
+Lemma 10.4, and `SECTION10_ROWS.md` §4 already maps it.
+
+## 5. Where §§4–9 enters, and which outputs are actually consumed
+
+`selected_candidate_one_with_initial_rest` (`R3/ActualCandidate.lean:143`) binds nine
+components of `ActualCandidateAssembly.selected_witness` (`ActualCandidateAssembly.lean:1177`)
+and uses two: the periodic candidate `hc` and the force's smoothness `hf`. The schedule value
+`a`, its `SelectedSchedule` proof, the three endpoint extensions `ea`/`eb`/`ep`, the H3 blowup,
+the decay tower and the boundary-jet identification are bound and unused. The three raw sums
+are not separate components — they are the sums `Witness` feeds into `hc`, so they are consumed
+through `hc`, not dropped.
+
+`selected_witness` instantiates `witness` (`ActualCandidateAssembly.lean:1153`) at the fixed
+budget and threshold. The statement of `witness` is `Witness`
+(`ActualCandidateAssembly.lean:1121`), an existential over the schedule, the three extension
+families, the forcing, and the periodic candidate **at the same three raw sums**. Its proof is
+one application of `GermCandidateAssembly.exists_candidate_witness_of_finite_stages` to
+`estimates` (`ActualCandidateAssembly.lean:1090`) and `endpoints` (`:1100`).
+
+**Code fact.** The schedule is constructed, not assumed: `witness` has no hypothesis other than
+`geometricThreshold ≤ N0`, discharged by `selectedThreshold_geometry`. The phrase "one diagonal
+schedule" in the module docstrings is a real dependency, not a naming convention.
+
+**Second consumer, off the theorem's path.** `PaperLocalization.local_theorem_with_compact_candidate`
+(`PaperLocalization.lean:28`) joins the local §3.1 properties and a compact candidate for the
+same schedule, using `LocalResidualFlatness.selected_schedule`
+(`LocalResidualFlatness.lean:113`) and `LocalScheduleWitness.selected_compact_candidate`. That
+is where the paper's "one schedule for both halves" clause is discharged. It is not used by
+`theorem_1_1`, which imports the construction directly. The joint statement is a separate
+theorem, and `PROOF_STEPS.md` step 2 records it as such.
+
+## 6. The rest clause is not dead: each dropped clause has a consumer
+
+| Theorem | Keeps | Consumer |
+|---|---|---|
+| `theorem_1_1` (`R3/Theorem.lean:46`) | first two conjuncts | `breakdownStatement` (`:62`), `candidateStatement` (`:52`), `theorem_1_1_with_dissipation` (`:66`) |
+| `theorem_1_1_with_initial_rest` (`:26`) | all three | `PeriodicPaperTheorem.periodic_corollary` (`PeriodicPaperTheorem.lean:155`), which takes the strengthened tuple at `:158` |
+
+The rest clause survives the dilation because `rescale` fixes time: the clause is pointwise in
+`x` for each `t`, so no interval changes and the proof is the three-line rewrite at
+`R3/Theorem.lean:38`. The spatial dilation moves the support set, not the time interval.
+
+## 7. What this pass does not establish
+
+- **`unverified`:** the bodies listed in §15 — the finite-stage witness, the schedule selection,
+  the per-mode bounds under `current_potential_bound` / `current_pressure_bound`, and the
+  `ActualCandidateConstruction` carrier. §§11–14 read the seam and the `StageEstimates` record,
+  not the construction's body.
+- **No compile and no kernel replay.** The term was read, not replayed. The kernel evidence
+  remains E72/E73/E75 at the pinned commit.
+- **No statement-level claim is revised.** `CROSSWALK.md`'s Theorem 1.1 row (E167) stays
+  `placed, statement read`. This file does not move a ledger count.
+- **No paper-versus-Lean prose bridge is re-argued.** The clause map in §2 is the field map,
+  which `PROOF_STEPS.md` step 1 already states. What is new here is the *direction*: the paper
+  reads as "construct for each `ν`", the term constructs once at `ν = 1` and scales. That is a
+  difference in proof architecture, not in statement, and it is category 1.
+
+## 8. Four code facts worth carrying forward
+
+1. **Single-viscosity construction.** `theorem_1_1` has one construction, at `ν = 1`
+   (`R3/ActualCandidate.lean:143`), and one transport, `candidate_at_viscosity`
+   (`R3/ViscosityScaling.lean:172`). The general-`ν` no-global clause is the *normalized*
+   contradiction at `ν = 1`, not a second comparison.
+2. **The energy bound is re-proved, not inherited.** The periodic candidate has no energy field
+   (`ProblemStatement.lean:101`); `energy_bounded` comes from `CompactEnergy.uniform_finite_energy`
+   (`R3/CompactEnergy.lean:343`) on the same fields.
+3. **The initial rest clause is real and has a consumer.** It is proved at `R3/Theorem.lean:26`,
+   dropped at `:48`, and taken by the periodic corollary at `PeriodicPaperTheorem.lean:158`.
+4. **The support at general `ν` is an image of a compact set**, `(fun x => √ν • x) '' K`, with
+   containment proved by the inverse dilation (`R3/SpatialSupportScaling.lean:24`), not assumed.
+
+None of the four is a defect. All are category 1.
+
+## 9. The five-minute check
+
+From the repository root:
+
+```bash
+cd ns-audit/NavierStokesAndEuler
+sed -n '46,50p' NavierStokes/R3/Theorem.lean
+sed -n '101,114p' NavierStokes/ProblemStatement.lean
+grep -n -A3 'energy_bounded :=' NavierStokes/R3/ActualCandidate.lean
+```
+
+Expect: the four-line `theorem_1_1` with the `_` dropping the rest clause; eleven fields in the
+periodic structure and no `energy_bounded` among them; and the whole-space assignment
+`energy_bounded := CompactEnergy.uniform_finite_energy ...`. If any of the three differs, the
+finding above is stale at that pin.
+
+## 10. Limits
+
+Statement-and-consumer reading extended to the top of the dependency term and one level into
+the construction's seam. The assembly was read line by line; the record and its two producers
+were read, the bodies beneath them were not. No proof was replayed, no kernel run was made, and
+no new mathematical claim is asserted. **No defect is claimed.**
+
+---
+
+# Part II — inside the construction (§§4–§9)
+
+The assembly above takes the §4–§9 work as one argument, `estimates`. This part opens that
+argument one level. It is a seam map, not a replay: it names the record, the two producers and
+the choices, and stops where the bodies start. §15 says exactly what stays `unverified`.
+
+## 11. One call, two arguments from the construction
+
+`witness` (`ActualCandidateAssembly.lean:1153`) is a single application of
+`GermCandidateAssembly.exists_candidate_witness_of_finite_stages`
+(`GermCandidateAssembly.lean:164`). The paper's §§4–§9 enter through exactly two of its
+arguments:
+
+| Argument | Built at | What it is | Label |
+|---|---|---|---|
+| `estimates` | `ActualCandidateAssembly.lean:1090` | `GluedStageEstimates.actualStageEstimates` (`GluedStageEstimates.lean:684`) | `read` |
+| `endpoints` | `ActualCandidateAssembly.lean:1100` | `actual_germ_stage_endpoints_of_estimates`, applied to `estimates` | `read` |
+
+The rest are the five field families (`initialPotential`, `positivePotential`, `directData`,
+`initialPressure`, `positivePressure`), their five support lemmas (`:107`, `:120`, `:657`,
+`:665`, `:673`), the three endpoint components, and the two axis hypotheses (`:144`, `:680`).
+The five families are the stage sequences `potentialStages` / `directStages` / `pressureStages`
+(`:531`, `:536`, `:540`), built from the initial, particular, signed and positive layering of
+lines 1–500; that layering is not opened here.
+
+**Code fact.** No argument to `witness` is an estimate. Every quantitative premise is inside
+`estimates`; every support premise is one of the five lemmas; every endpoint premise is derived
+at `:1100`. (read)
+
+## 12. `StageEstimates` is twenty-four fields, and none is an infinite limit
+
+`MixedCandidateAssembly.StageEstimates` (`MixedCandidateAssembly.lean:29`) is the record the
+paper's §9 order arithmetic becomes:
+
+| Group | Fields | Count |
+|---|---|---|
+| smoothness of the three sequences | `potential_smooth`, `direct_smooth`, `pressure_smooth` | 3 |
+| the gain | `gain`, `gain_zero`, `gain_pos`, `gain_mono`, `gain_top` | 5 |
+| losses, constants, logs | three each of `*Loss`, `*Constant`, `*Log` | 9 |
+| raw bounds | `potential_bound`, `direct_bound`, `pressure_bound` | 3 |
+| background and residual | `backgroundLoss`, `residualLoss` | 2 |
+| finiteness | `finite_background`, `finite_residual` | 2 |
+
+The docstring is exact: no infinite residual limit is a field. `finite_residual` is a `JetRate`
+statement for each finite prefix `J`, not a limit object.
+
+The three `RawStageBounds` are explicit pointwise inequalities on
+`preterminal ∩ physicalSublevel`: a constant family `C j m`, a log power
+`(1 + |log q|)^{p j m}`, and `q^{gain j − L m}`. The *form* of every bound is therefore in the
+type, not hidden behind an existential. (read)
+
+## 13. The three constant families are chosen; finding 1 is visible here
+
+`represented_raw_bounds` (`GluedStageEstimates.lean:350`) returns
+`∃ CA CB CP : ℕ → ℕ → ℝ` together with nonnegativity and the three raw bounds.
+`stageEstimates_of_component_bounds` (`:402`) consumes them by projection: `hr.choose`,
+`hr.choose_spec.choose`, `hr.choose_spec.choose_spec.choose`.
+
+**Code fact.** The kernel checks that the three families exist and satisfy nonnegativity plus
+the bound. It never evaluates them, and no later declaration compares their size to anything.
+This is the Non-Evaluated Constant Barrier in a proof term rather than in a statement: three
+`∃` binders, three `.choose` projections, and no consumer that inspects a value. It is
+epistemic — no constant is wrong, and the headline theorem mentions none. (read)
+
+The two quantitative producers are theorems, not hypotheses: `current_potential_bound` and
+`current_pressure_bound` close by rewriting `gain_le_current_exponent` against `currentLoss`
+(the last lines of both, at `GluedStageEstimates.lean:640–748`). Their per-mode bodies below
+`*_mode_bound` are not read here. (derived)
+
+## 14. The endpoint branch is derived from the same estimates
+
+`endpoints` (`ActualCandidateAssembly.lean:1100`) is
+`actual_germ_stage_endpoints_of_estimates ... (estimates B N0 hN)`. The three one-sided
+extension families that `witness` passes as `eA` / `eB` / `eP` are therefore consequences of the
+stage estimates, not independent inputs. The only inputs not already in `estimates` are the two
+axis hypotheses, and both are proved: `initialPotential_axisZeroOn` (`:144`) and
+`positivePotential_axisZeroOn` (`:680`). (read for the call; `derived` that the extensions are
+constructed)
+
+**Code fact.** There is no endpoint-existence hypothesis left at the theorem. The paper's
+"extend the fields to the terminal edge" step is a theorem applied to `estimates`.
+
+## 15. What Part II does not open
+
+- `exists_candidate_witness_of_finite_stages` body, `GermCandidateAssembly.lean:164` onward:
+  the finite-stage selection, the schedule choice, and the `ThreeSmoothSums` /
+  `VanishingJointJets` discharge. `unverified`.
+- `StageEstimates.exists_schedule` (`MixedCandidateAssembly.lean`): the schedule construction,
+  including the doubling and `1 / a j < qbig` clauses. `unverified`.
+- The per-mode bodies under `current_potential_bound` / `current_pressure_bound`. `unverified`.
+- `runData` (`ActualCandidateAssembly.lean:476`), `meanCycleInput` (`:483`), and everything
+  under `ActualCandidateConstruction`: carrier, charts, wave sums. `unverified`.
+- Nothing compiled, and no ledger row moves. **No defect claimed.**
