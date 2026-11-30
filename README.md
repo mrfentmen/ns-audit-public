@@ -39,9 +39,9 @@ finding about upstream, and gets labelled as such.
 
 ## Version control
 
-Local repository, branch `main`, no remote. The first commit imports the documents and both
-checkers. Publication — a remote, a public URL, a place in the audit's history — is a separate
-decision and has not been made.
+Local repository, branch `main`, no remote. Commits track the documents and the four checkers.
+Publication — a remote, a public URL, a place in the audit's history — is a separate decision
+and has not been made.
 
 ## Contents
 
@@ -57,8 +57,10 @@ decision and has not been made.
 | `SECTION6_ROWS.md` | §6's four rows: the slot system as an inhabited structure with the radius as a field, the corrected bridge from a nonzero product rather than a closed support, the missing `CommonTorusDescent` predicate, the 2250-label count against the paper's `C·S_ref³`, and the six-clause algebra. |
 | `SECTION5_ROWS.md` | §5's two rows: Lemma 5.1's solve as a structure with the cone-margin interval chosen elsewhere, and Proposition 5.3's printed exponent as a definition with `K_m = m + 2 + 2h`. |
 | `THEOREM_ASSEMBLY.md` | The top of the dependency term: `theorem_1_1` is four lines, builds its candidate once at `ν = 1`, and reaches every `ν` by the spatial dilation whose competitor-normalisation also proves the no-global clause. Records that the periodic candidate carries no energy field, so the energy bound is re-proved at the whole-space level, and that `theorem_1_1` discards the initial-rest clause the periodic corollary consumes. |
-| `BACKLOG.md` | Twenty-five queued items for both folders, each with a done-condition: the checkers that close the known gaps, the interior of `actualStageEstimates`, and the appendix rows still open. Four were closed in the pass that created it. |
+| `BACKLOG.md` | Twenty-five queued items for both folders, each with a done-condition: the checkers that close the known gaps, the interior of `actualStageEstimates`, and the appendix rows still open. Ten are closed: the checkers and entry point, version control, the assembly seam, and the backlog itself. |
 | `check_invariants.py` | The handoff §7 invariants as a script: the appendix's twenty-two row ids, both pins there, the upstream pin and no-defect sentence in the two-page front door, the no-defect rule here, and the checked-out clone pins. `--root` for a negative test, `--no-git` to skip the clones. |
+| `check_all.py` | The single entry point: the anchor check, the invariants, the document lints and the ledger check, each printed as one `ok` line, with 0 only if all four pass. |
+| `check_docs.py` | The five document lints, each with a planted-failure test: public hashes, Euler wording, E-number integrity, the six named placements, and appendix index/detail parity. `--proof-dir` / `--audit-dir` / `--lean-root` / `--extra` build the negative fixtures. |
 | `APPENDIX_ROWS.md` | Appendices A–C's twenty-two rows, grouped by what is missing: unstated normalisations, complex-analyticity, bundles of inequalities proved one by one, and absent support or endpoint statements. §5 re-opens the four rows that were `unverified` and corrects which module each names; §6 opens thirteen more — A.1, A.9 and C.1 become `read`, and B.5, B.6, B.7, B.8, B.3, B.1, C.3 have their fragments corrected; §7 opens the last five, where A.2 is complete and B.4's quantifier order is proved. All twenty-two are open: four `placed`, eighteen `partial` with the missing bundle named. |
 
 ## Why this order

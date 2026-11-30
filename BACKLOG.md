@@ -2,7 +2,8 @@
 
 Created 30 November 2026. Twenty-five items, ordered by dependency rather than
 importance. Each item has a done-condition that a check or a document can
-verify, so "done" does not mean "felt finished".
+verify, so "done" does not mean "felt finished". Ten are closed as of the
+second pass; fifteen remain.
 
 **Rules that bind every item.** No item may move a ledger count or edit a
 document frozen for readers at `92cbc06d`; where it would, it is marked
@@ -29,10 +30,10 @@ means it is the next tranche. `[blocked]` names what it waits on.
    new anchor resolves and §15 names what stays `unverified`.
 4. **[done] This backlog.** Twenty-five items with done-conditions, mirrored in
    the session tracker. Done when both lists name the same items.
-5. **[next] One check entry point.** `check_all.py` runs the ledger check, the
-   anchor check, and the invariants check with one exit status. Done when one
-   command from a clean tree prints three ok lines and returns 0 only if all
-   three pass.
+5. **[done] One check entry point.** `check_all.py` runs the ledger check, the
+   anchor check, the invariants check and the document lints with one exit
+   status. Done when one command from a clean tree prints four ok lines and
+   returns 0 only if all four pass.
 6. **Narrative-count guard.** `ledger_check.py` validates rows and sentinels but
    not prose sentences quoting counts. Extend it so any quoted count in
    `MANUSCRIPT.tex` / `CAVEMAN.md` / `LAYMAN.md` must equal the ledger sentinel.
@@ -44,24 +45,30 @@ means it is the next tranche. `[blocked]` names what it waits on.
 8. **`cited=0` in the sentinel.** The zero-count `cited-unchecked` row sits
    outside the machine-readable sentinel. Add it to the regex and to all seven
    documents in one commit. Done when a sentinel missing the field fails.
-9. **Public-hash lint.** Every 7–12 hex token in a published document must
-   resolve in `.tmp-public` or be the pinned upstream hash. Done when a planted
-   private commit (`7828240`) fails and the current tree passes.
-10. **Forbidden Euler wording lint.** Fail if a published document says the
-    formal Euler class is larger, smaller, weaker or stronger than the paper's,
-    or claims a mathematical error. Done when the exact pre-`8d30358` phrasing
-    fails.
-11. **E-number integrity.** Every `E<n>` cited in `README.md` / `MANUSCRIPT.tex`
-    exists in `AUDIT_LOG.md`, and the entries are unique. Done when a planted
-    `E999` fails.
-12. **Named spot-check of the six exact placements.** Check declarations by
-    name, not just line: `bumpMomentMatrix_det_ne_zero`, `exists_smooth_same_branch`,
-    `exists_factor_on_rectangle`, `exists_local_family_with_margin`,
-    `local_theorem`, and the Lemma 4.11 declaration. Done when all six resolve
-    at the pin and a removed name fails.
-13. **Appendix index/detail parity.** Row ids and labels in
-    `APPENDIX_FRONT_DOOR.md` must match `APPENDIX_ROWS.md`. Done when a label
-    changed in one file only fails.
+9. **[done] Public-hash lint.** Every 7–12 hex token in a `ns-proof` document
+   (the working note `BACKLOG.md` excluded) must resolve in `.tmp-public`, be
+   the pinned upstream hash, or be allowlisted with a reason (`1152000` is a
+   printed fraction denominator). Done when a planted private commit
+   (`7828240`) fails and the current tree passes — both checked.
+10. **[done] Forbidden Euler wording lint.** Fail if a document says the formal
+    Euler lifespan class is larger, smaller or bigger than the paper's, or
+    asserts a mathematical error; denials do not match. Done when
+    `belongs to the bigger pool` and `is the one for the larger class` both fail
+    and the tree passes — both checked.
+11. **[done] E-number integrity.** Every `E<n>` cited in `README.md` /
+    `MANUSCRIPT.tex` exists in `AUDIT_LOG.md`, and no number has two entry
+    headings once tight range banners (`## E11–E45`, no spaces) are excluded.
+    E55's own title names E54 after an em dash and is an entry, not a banner.
+    Done when a planted `E999` fails and the tree passes — both checked.
+12. **[done] Named spot-check of the six exact placements.** Check declarations
+    by name, not just line: `bumpMomentMatrix_det_ne_zero` (:261),
+    `exists_smooth_same_branch` (:151), `exists_factor_on_rectangle` (:76),
+    `exists_local_family_with_margin` (:21), `local_theorem` (:179), and Lemma
+    4.11's `uniform_boundary_collar` (:60). Done when all six resolve at the pin
+    and a removed name fails — both checked.
+13. **[done] Appendix index/detail parity.** Row ids and labels in
+    `APPENDIX_FRONT_DOOR.md` must match `APPENDIX_ROWS.md` (22 rows, 4 placed).
+    Done when a label changed in one file only fails — checked.
 
 ## The interior of the construction
 
