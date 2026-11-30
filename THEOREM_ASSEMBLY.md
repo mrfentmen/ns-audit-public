@@ -3,9 +3,9 @@
 **Upstream.** `openai/NavierStokesAndEuler@f9e8bc5b38b6e212696e8a30e3e91517af887bbd`
 **Paper.** `.setup/paper/ns.txt:29` (Theorem 1.1); contents list `.setup/paper/ns.txt:9`
 **Audit.** `ns-audit-public@92cbc06d` (E167)
-**Status.** `read` for the assembly chain in §§1–5 and the interior seam in §§11–12.1, 14, 16–17;
+**Status.** `read` for the assembly chain in §§1–5 and the interior seam in §§11–12.1, 14, 16–18;
 `derived` for the clause table in §4 and the producers' closure in §§13–13.1; `unverified` for
-the bodies named in §18. Nothing compiled. No defect claimed.
+the body named in §19. Nothing compiled. No defect claimed.
 
 §10 ends at the whole-space force. The per-section maps stop there, the appendices are in
 `APPENDIX_ROWS.md`, and the pressure chain is in the two pressure files. The one thing no map
@@ -190,10 +190,10 @@ The rest clause survives the dilation because `rescale` fixes time: the clause i
 
 ## 7. What this pass does not establish
 
-- **`unverified`:** the bodies listed in §18 — the per-mode bounds under
-  `current_potential_bound` / `current_pressure_bound` and the `ActualCandidateConstruction`
-  carrier. §§11–14 read the seam and the `StageEstimates` record; §§16–17 open the finite-stage
-  witness and the endpoint branch.
+- **`unverified`:** the body listed in §19 — the per-mode bounds under
+  `current_potential_bound` / `current_pressure_bound`. §§11–14 read the seam and the
+  `StageEstimates` record; §§16–18 open the finite-stage witness, the endpoint branch and the
+  carrier.
 - **No compile and no kernel replay.** The term was read, not replayed. The kernel evidence
   remains E72/E73/E75 at the pinned commit.
 - **No statement-level claim is revised.** `CROSSWALK.md`'s Theorem 1.1 row (E167) stays
@@ -479,13 +479,33 @@ field data, plus three derivations of jets from the record:
 the initial stage, and `ActualCandidateAssembly.endpoints` (`ActualCandidateAssembly.lean:1100`)
 discharges those by `rfl`, with the direct case after `directStages_zero`. (read)
 
-## 18. What Part II still does not open
+## 18. The carrier: three scales, each with a role
 
-§§16–17 opened the finite-stage witness and the endpoint branch. What remains is the arithmetic
-under the two current bounds and the carrier.
+The fixed run is `runData` (`ActualCandidateAssembly.lean:476`), which bundles `invariant`, `step`
+and `particular` from `ActualCyclePreservation` into `ActualStageEstimates.RunData`
+(`ActualStageEstimates.lean:97`). The record's docstring is exact: it contains native wave
+constructions, not a physical stage-bound or residual-bound oracle. `meanCycleInput`
+(`ActualCandidateAssembly.lean:483`) supplies the mean and signed inputs through
+`ActualCycleCoherence.mean_input_of_transport`; it is a theorem, not a hypothesis.
+
+Three scales carry the geometry:
+
+| Object | Definition | Role |
+|---|---|---|
+| `geometricThreshold` | `ActualCarrierGeometry.lean:26` | chosen once from the fixed nominal profile's positive reference charts, before `ActualPrimary.choice`; independent of Borel order, label and stage. Every carrier theorem takes `geometricThreshold ≤ N0`. |
+| `firstBand` | `ActualCandidateConstruction.lean:142` | `max 4 (ActualCycleParameters.bandFloor B N0)`, with `bandFloor = (ActualPrimary.choice B N0).prepared.N` (`ActualCycleParameters.lean:236`). One positive band floor for every stage; `firstBand_four` (`ActualCandidateConstruction.lean:144`) gives `4 ≤ firstBand`. |
+| `qbig` | `ActualCandidateConstruction.lean:155` | `ChartScales.Q (firstBand B N0)`, the scale in every `RawStageBounds`; positive by `qbig_pos`. |
+| `residualBand` | `ActualCandidateConstruction.lean:165` | `firstBand + 1`; `twice_residual_scale` proves `2 * Q(residualBand) = qbig`, so a native point with `q / Q < 2` stays inside the raw field's validity. |
+
+**Code fact.** The carrier hypothesis is one inequality, `geometricThreshold ≤ N0`; the band and
+the scale are functions of `B` and `N0`, not additional choices. That is why `witness` takes only
+`hN`. The charts and wave sums under `ActualCandidateConstruction` are not read here; §19 says so.
+
+## 19. What Part II still does not open
+
+§§16–18 opened the finite-stage witness, the endpoint branch and the carrier. What remains is the
+arithmetic under the two current bounds.
 
 - The per-mode bodies under `current_potential_bound` / `current_pressure_bound`. `unverified`.
-- `runData` (`ActualCandidateAssembly.lean:476`), `meanCycleInput` (`:483`), and everything
-  under `ActualCandidateConstruction`: carrier, charts, wave sums. `unverified`.
 - The inventory in §12.1 and the census in §13.1 are read at the assignment level; the per-mode
   bodies beneath them are not. Nothing compiled, and no ledger row moves. **No defect claimed.**

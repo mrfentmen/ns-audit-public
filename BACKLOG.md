@@ -2,8 +2,8 @@
 
 Created 30 November 2026. Twenty-five items, ordered by dependency rather than
 importance. Each item has a done-condition that a check or a document can
-verify, so "done" does not mean "felt finished". Seventeen are closed as of the
-third pass; eight remain.
+verify, so "done" does not mean "felt finished". Eighteen are closed as of the
+third pass; seven remain.
 
 **Rules that bind every item.** No item may move a ledger count or edit a
 document frozen for readers at `92cbc06d`; where it would, it is marked
@@ -105,11 +105,13 @@ means it is the next tranche. `[blocked]` names what it waits on.
     `PhysicalJets.of_rawStage` on the record's three bounds (`:463`, `:466`,
     `:469`); no endpoint-existence hypothesis remains. Done when the list is
     read from the term — checked.
-20. **Carrier data.** Read `runData` / `meanCycleInput` and the
-    `ActualCandidateConstruction` carrier, charts and wave sums only as far as
-    needed to name the geometric threshold's role. Done when `qbig`,
-    `firstBand` and `geometricThreshold` each have a definition anchor and a
-    stated role.
+20. **[done] Carrier data.** §18 anchors `geometricThreshold`
+    (`ActualCarrierGeometry.lean:26`), `firstBand`
+    (`ActualCandidateConstruction.lean:142`) and `qbig` (`:155`), states each
+    role, and records `residualBand` (`:165`) and the `2 * Q(residualBand) =
+    qbig` identity. `runData` (`ActualCandidateAssembly.lean:476`) and
+    `meanCycleInput` (`:483`) are read at the record level. Done when each has
+    a definition anchor and a role — checked.
 
 ## The appendix rows still open
 
