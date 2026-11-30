@@ -84,6 +84,47 @@ STALE_PHRASES = [
 ]
 COUNTED = ("placed", "weaker", "partial_unread", "partial_inexpressible", "unplaced")
 
+# Narrative count guard. The three reader-facing documents quote the ledger in
+# prose; a sentence that names a ledger category must carry the sentinel's
+# number. Historical score lines are skipped by their own wording, not by a
+# document-wide exemption.
+NARRATIVE_SUMMARIES = {
+    "MANUSCRIPT.tex": [
+        (re.compile(r"([\w-]+) numbered results, not \d+"), ("total",)),
+        (re.compile(r"([\w-]+) are placed at statement level"), ("placed",)),
+        (re.compile(r"([\w-]+) are partial-unread\b"), ("partial_unread",)),
+        (re.compile(r"([\w-]+), Lemma~9\.7, is partial-inexpressible"),
+         ("partial_inexpressible",)),
+        (re.compile(r"([\w-]+) is unplaced\b"), ("unplaced",)),
+    ],
+    "CAVEMAN.md": [
+        (re.compile(
+            r"([\w-]+) exact, ([\w-]+) weaker-but-sufficient, ([\w-]+) partial "
+            r"\(([\w-]+) unread, ([\w-]+) inexpressible\), \w+ cited-unchecked, "
+            r"([\w-]+) untouched, of ([\w-]+)"
+        ), ("placed", "weaker", "partial_total", "partial_unread",
+            "partial_inexpressible", "unplaced", "total")),
+    ],
+    "LAYMAN.md": [
+        (re.compile(
+            r"([\w-]+) exact placements, ([\w-]+) weaker-but-sufficient, "
+            r"([\w-]+) partial \(([\w-]+) unread, ([\w-]+) inexpressible\), "
+            r"\w+ cited-but-unchecked, ([\w-]+) unplaced"
+        ), ("placed", "weaker", "partial_total", "partial_unread",
+            "partial_inexpressible", "unplaced")),
+    ],
+}
+NUMBER_WORDS = {
+    "zero": 0, "none": 0, "no": 0,
+    "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6,
+    "seven": 7, "eight": 8, "nine": 9, "ten": 10, "eleven": 11,
+    "twelve": 12, "thirteen": 13, "fourteen": 14, "fifteen": 15,
+    "sixteen": 16, "seventeen": 17, "eighteen": 18, "nineteen": 19,
+    "twenty": 20, "thirty": 30, "forty": 40, "fifty": 50, "sixty": 60,
+    "seventy": 70, "eighty": 80, "ninety": 90,
+}
+
+
 # The front door's PDF is built by the typeset workflow and committed by hand so
 # that a reviewer gets a link that renders. Nothing rebuilds it on a Markdown
 # edit, so a corrected row can leave a stale PDF beside a fresh source. Compare
@@ -208,6 +249,43 @@ def uncommitted_changes(path: str) -> bool:
     return proc.returncode == 0 and bool(proc.stdout.strip())
 
 
+def number_value(token: str) -> int | None:
+    token = token.strip().lower().replace(",", "")
+    if token.isdigit():
+        return int(token)
+    parts = token.split("-")
+    if len(parts) == 2 and parts[0] in NUMBER_WORDS and parts[1] in NUMBER_WORDS:
+        return NUMBER_WORDS[parts[0]] + NUMBER_WORDS[parts[1]]
+    return NUMBER_WORDS.get(token)
+
+
+def narrative_count_mismatches(
+    doc: str, text: str, counts: dict[str, int]
+) -> list[str]:
+    problems: list[str] = []
+    for pattern, fields in NARRATIVE_SUMMARIES[doc]:
+        match = pattern.search(text)
+        if match is None:
+            problems.append(f"{doc}: canonical count sentence not found")
+            continue
+        for token, field in zip(match.groups(), fields):
+            value = number_value(token)
+            if value is None:
+                problems.append(f"{doc}: cannot read {token!r} for {field}")
+                continue
+            want = (
+                counts["partial_unread"] + counts["partial_inexpressible"]
+                if field == "partial_total"
+                else counts[field]
+            )
+            if value != want:
+                problems.append(
+                    f"{doc}: narrative says {token!r} for {field}, "
+                    f"ledger has {want}"
+                )
+    return problems
+
+
 def main() -> int:
     problems: list[str] = []
 
@@ -307,6 +385,15 @@ def main() -> int:
                     f"{doc}: sentinel {hit} != table {expected} "
                     "(placed, weaker, partial_unread, partial_inexpressible, unplaced, total)"
                 )
+
+    for doc in NARRATIVE_SUMMARIES:
+        problems.extend(
+            narrative_count_mismatches(
+                doc,
+                (ROOT / doc).read_text(encoding="utf-8"),
+                {**counts, "total": total},
+            )
+        )
 
     for doc in NARRATIVE_DOCS:
         text = (ROOT / doc).read_text(encoding="utf-8").replace("~", " ")
