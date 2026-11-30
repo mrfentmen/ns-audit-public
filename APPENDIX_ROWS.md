@@ -3,7 +3,7 @@
 **Upstream.** `openai/NavierStokesAndEuler@f9e8bc5b38b6e212696e8a30e3e91517af887bbd`
 **Paper.** `.setup/paper/ns.txt` Appendices A, B, C
 **Audit.** `ns-audit-public@92cbc06d` (E91, E92, E170)
-**Status.** `read` for A.1, A.2, A.9 and C.1; `derived` for the rest of §§1–4. Sections 5–7
+**Status.** `read` for A.1, A.2, A.6, A.9 and C.1; `derived` for the rest of §§1–4. Sections 5–8
 re-open all twenty-two rows at declaration level. Nothing compiled. No defect claimed.
 
 E170 closed the queue by reading all thirty-two remaining rows at statement level: six placed
@@ -29,7 +29,7 @@ mean the bundle was matched, and it does not mean the proof was followed.
 | A.3 | `ns.txt:6491` | `FiveProfileMoments.lean:202` `momentMatrix_det_ne_zero`, `FiveProfileMoments.lean:221` `matrixEquiv_apply` | the printed normalizers `(ρ, ρ^{3/2}, ρ^{3/2}, ρ, 1)` and the `U₀ = 0` statement that three `E`-corrections prescribe `(I,S,Cₚ)` while preserving `M,J`, as one theorem | partial — matrix half read (§7) |
 | A.4 | `ns.txt:6622` | `AppendixHeatResults.lean:66` `endpoint_derivatives`; `AppendixHeatResults.lean:143` `small_argument_remainder` — the heat endpoint jets only | the finite choices in the order (A.6), the §A.2 profile, its stage boundaries and patches | partial (§5) |
 | A.5 | `ns.txt:6752` | `PressureDatum.lean:401` `manuscript_prefix_bound`, `pressure_le_of_ideal_prefix`, `pressure_neg_of_ideal_prefix`, `ideal_prefix_mass`, `deriv_pressure_neg`, `deriv_pressure_zero` | analyticity on a complex neighbourhood, evenness, `Π₀` independence of `X_R`, and the `Π′₀` sign as one statement | partial — bound derived (§6) |
-| A.6 | `ns.txt:6975` | `AppendixHeatResults.lean:66` `endpoint_derivatives`, `AppendixHeatResults.lean:76` `derivative_bound_rising`, `AppendixHeatResults.lean:143` `small_argument_remainder` | the heat equation `∂_tK = (∂_rr + r⁻¹∂_r − r⁻²)K`, `K_r < 0`, and closed-interval smoothness as one bundle | partial — heat fragment proved (§6) |
+| A.6 | `ns.txt:6975` | `RadialHeatProfile.lean:121` `profile_pos`; `RadialHeatProfile.lean:226` `profile_contDiffOn`; `RadialHeatProfile.lean:234` `profile_derivative_bound`; `RadialHeatProfile.lean:624` `radial_heat_equation`; `RadialHeatProfile.lean:635` `forward_radial_heat_equation`; `RadialHeatProfile.lean:660` `radialProfile_derivative_neg`; `RadialHeatProfile.lean:695` `radialProfile_source_formula`; `RadialHeatProfile.lean:714` `scaled_forward_radial_heat_equation`; `RadialHeatProfile.lean:727` `scaled_radialProfile_derivative_neg`; `HeatProfileExtension.lean:242` `physicalProfile_contDiffOn`; `HeatProfileExtension.lean:249` `physicalProfile_eq_profile` | none — H positivity and endpoint smoothness, uniform derivative bounds, the forward heat equation with the constant, `K_r < 0`, and the `(X, η)` profile on all η; the `Epow · H` product is the two factors multiplied, not a separate declaration | placed — `read` (§8) |
 | A.7 | `ns.txt:7019` | `TerminalEdgeFactor.lean:1256` `profileStress_factorization`, `TerminalEdgeFactor.lean:1467` `profile_uniform_cone`, `TerminalEdgeFactor.lean:1659` `profile_true_cone`; `FlatPrimitivePaper` | the three-bump compensation preserving `M, J, S(∞), Cₚ(∞)` and the renormalized angular moment, with the cone maintained through `y = 1/2` | partial — factorization and cone read (§7) |
 | A.8 | `ns.txt:7102` | `TerminalEdgeFactor.lean:1651` `profileP`, `TerminalEdgeFactor.lean:1654` `profileJ`, `physicalStress_jets` | the support statement for the limit tensors and the exact moment hypotheses as one declaration | partial — primitives located (§7) |
 | A.9 | `ns.txt:7179` | `FlatPrimitivePaper.lean:76` `exists_factor_on_rectangle` | none — the explicit `1/2`, `e^{−c/δ²}`, `δ^{3−j}`, endpoint value `b(0,η)/c`, smoothness, and every fixed mixed jet bound on the compact rectangle | placed — `read` (§6) |
@@ -91,7 +91,7 @@ the kind determines what a later reader should do:
    independence, `Π′₀` sign). B.6 was the other row of this kind until §6: its joint analyticity
    on a common open rectangle is one declaration, uniform in `Λ` and `C`, and only the cone and
    factorization beside it stay a bundle.
-3. **A bundle of inequalities is proved one by one.** A.6, A.7, A.10, B.3, B.4, B.7, B.8. Each
+3. **A bundle of inequalities is proved one by one.** A.7, A.10, B.3, B.4, B.7, B.8 (A.6 moved to `placed` in §8). Each
    inequality is a declaration; the conjunction the paper states is not.
 4. **A support or endpoint statement is absent.** A.8's limit-tensor support, B.5's endpoint package,
    B.1's mixed bound.
@@ -356,3 +356,57 @@ for a reader is `APPENDIX_FRONT_DOOR.md`.
   missing bundle named, and several of those had their fragment read without reaching `read`.
   No row is `unverified` and none is a defect claim.
 - No ledger edit. `ns-audit` stays frozen at `92cbc06d`.
+
+## 8. The last three rows, settled at proof-term level
+
+Added 30 November 2026. Items 21–23 of `BACKLOG.md`. No ledger count in `ns-audit` moves. This
+section changes one label in this folder's own index — A.6 from `partial` to `placed` — and
+records the missing clauses of A.4, B.10 and C.2 as absent statements, not false ones.
+
+**A.4 — the order clause is absent; the heat fragment is placed.** Proposition A.4's heat
+sub-part is `AppendixHeatResults` (§5), and the §A.2 construction it also asserts is the
+`NominalProfile`/`Controls` pipeline under its own stage and patch names. The paper's (A.6)
+order is not a declaration. `exists_axis_stage` (`NominalProfile.lean:128`) chooses a scale and
+normalization by `max` against floors, and `eventually_matching_geometry`
+(`NominalProfile.lean:159`) says the amplitude may be chosen later without reselecting outgoing
+parameters. Neither enumerates the paper's sequence. The row stays `partial`; its missing order
+clause is recorded absent, not unmatched.
+
+**A.6 — placed.** The clauses the front door recorded as missing are all theorems in
+`RadialHeatProfile`, which `CROSSWALK.md` did not name for this row:
+
+| Paper clause | Declaration |
+|---|---|
+| H positive and smooth up to Z = 0 | `profile_pos` (`RadialHeatProfile.lean:121`), `profile_contDiffOn` (`RadialHeatProfile.lean:226`) |
+| every fixed derivative bounded | `profile_derivative_bound` (`RadialHeatProfile.lean:234`) |
+| K = c∞ s^{−A} H(2τ/s), independent of z | `radialProfile_source_formula` (`RadialHeatProfile.lean:695`); the definition has no z argument |
+| ∂tK = (∂rr + r⁻¹∂r − r⁻²)K | `forward_radial_heat_equation` (`RadialHeatProfile.lean:635`); with the constant, `scaled_forward_radial_heat_equation` (`RadialHeatProfile.lean:714`) |
+| K_r < 0 | `radialProfile_derivative_neg` (`RadialHeatProfile.lean:660`); `scaled_radialProfile_derivative_neg` (`RadialHeatProfile.lean:727`) |
+| profile E(X)H(2d/X) smooth to η = ±1 | `physicalProfile_eq_profile` (`HeatProfileExtension.lean:249`), `physicalProfile_contDiffOn` (`HeatProfileExtension.lean:242`), which is smooth on all η |
+
+The one item not a separate declaration is the product `Epow · H`: `physicalProfile` is the H
+factor, the power is the `s^{−A}` displayed by `radialProfile_source_formula`, and the product is
+`ContDiffOn.mul`. That is a two-factor composition, not a missing estimate. The label moves, and
+this folder's count moves from four placed / eighteen partial to five / seventeen.
+
+**B.10 — three clauses, none placed as stated.** (i) The (B.40) order: no declaration enumerates
+it. The tree's floors are `exists_axis_stage` (`NominalProfile.lean:128`), and the no-reselection
+fact is `eventually_matching_geometry` (`NominalProfile.lean:159`); the paper's sequence
+Md → … → final widths is not a structure. (ii) The exact `log(X/X_R) = −5` match: the constant
+is defined — `matchFraction = exp(−5)` (`NominalProfile.lean:143`), `matchRadius =
+matchingRadius · matchFraction` (`NominalProfile.lean:144`) — but a recursive search of the tree
+finds no occurrence of `matchRadius` other than its definition. The split uses `matchFraction`
+(`NominalProfile.lean:407`, `NominalProfile.lean:409`), not the radius, so the exact match is not
+a theorem. (iii) `p₁ > 2`: `continuation_first_at_Xi` (`NominalConeAssembly.lean:173`) proves it
+at `X = Xi` for a continuation witness; the paper's "along the profile (B.34)" is not stated as a
+range theorem. All three are missing statements, not false ones; the row stays `partial`.
+
+**C.2 — the rate is absent, and its N is not a frequency.** `exists_modulated_profile`
+(`ModulatedProfileAssembly.lean:1126`) has no modulation-frequency parameter and no `≤ C/N`
+clause. Its smallness is `SmallControl` (`MatchingDebtBounds.lean:510`), and that structure's `N`
+is the derivative-order bound of `SmallLogControl` (`TransitionRamp.lean:1275`), not the paper's
+`N log X` phase. The exact-restoration half is `modified_fields_after`
+(`ModulatedExterior.lean:99`), `modified_mass_after` (`ModulatedExterior.lean:105`) and
+`modified_pressure_after` (`ModulatedExterior.lean:115`). So the `O(N⁻¹)` rate is neither before
+nor after the radial patch: it is not stated. The row stays `partial — restoration half read`;
+the missing bundle is the rate, recorded absent.

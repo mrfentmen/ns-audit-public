@@ -2,8 +2,8 @@
 
 Created 30 November 2026. Twenty-five items, ordered by dependency rather than
 importance. Each item has a done-condition that a check or a document can
-verify, so "done" does not mean "felt finished". Twelve are closed as of the
-third pass; thirteen remain.
+verify, so "done" does not mean "felt finished". Fifteen are closed as of the
+third pass; ten remain.
 
 **Rules that bind every item.** No item may move a ledger count or edit a
 document frozen for readers at `92cbc06d`; where it would, it is marked
@@ -106,15 +106,26 @@ means it is the next tranche. `[blocked]` names what it waits on.
 
 ## The appendix rows still open
 
-21. **A.4 / A.6 heat exterior.** Read `AppendixHeatResults.lean` and decide
-    whether the missing order clause is a bundle of proved pieces or a missing
-    statement. Done when each missing clause is anchored or recorded absent.
-22. **B.10 nominal profile.** Read `NominalProfile.lean:128` and `:2481`;
-    narrow the `(B.40)` order and the `log(X/X_R) = −5` clauses. Done when each
-    is placed or recorded absent.
-23. **C.2 modulated exterior.** Read `ModulatedExterior.lean:28–115` and decide
-    whether the `O(N⁻¹)` rate is proved before or only after the radial patch.
-    Done when the row's label is justified at proof-term level.
+21. **[done] A.4 / A.6 heat exterior.** A.4's order clause is recorded absent:
+    no declaration enumerates (A.6); `exists_axis_stage` uses floors and
+    `eventually_matching_geometry` only says the amplitude may be chosen later.
+    A.6 moves to `placed`: `RadialHeatProfile` proves `profile_contDiffOn`,
+    `radial_heat_equation` (`:624`), `radialProfile_derivative_neg` (`:660`)
+    and `scaled_forward_radial_heat_equation` (`:714`), and
+    `physicalProfile_contDiffOn` covers all η. Done when each clause is
+    anchored or recorded absent — both, in §8.
+22. **[done] B.10 nominal profile.** Three clauses: the (B.40) order is absent
+    as a declaration; `matchRadius` (`NominalProfile.lean:144`) is defined and
+    has no consumer, so the exact `log(X/X_R) = −5` match is not a theorem; and
+    `continuation_first_at_Xi` (`NominalConeAssembly.lean:173`) proves `p₁ > 2`
+    at `Xi` only, not along (B.34). All three recorded absent in §8; the row
+    stays `partial`.
+23. **[done] C.2 modulated exterior.** The `O(N⁻¹)` rate is absent:
+    `exists_modulated_profile` (`ModulatedProfileAssembly.lean:1126`) has no
+    frequency parameter or `≤ C/N` clause, and `SmallControl`
+    (`MatchingDebtBounds.lean:510`) takes `N` as the derivative order of
+    `SmallLogControl` (`TransitionRamp.lean:1275`), not the paper's phase. The
+    rate is neither before nor after the patch; §8 records it absent.
 24. **Lemma 9.7 inexpressibility.** Give one concrete derivation-DAG node with
     no Lean declaration, so the `partial-inexpressible` reason is reproducible
     from the note alone. Done when a reader can check the gap without the tree.

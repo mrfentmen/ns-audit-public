@@ -3,7 +3,7 @@
 **Upstream.** `openai/NavierStokesAndEuler@f9e8bc5b38b6e212696e8a30e3e91517af887bbd`
 **Paper.** `.setup/paper/ns.txt`, Appendices A–C
 **Detail.** `APPENDIX_ROWS.md` — §§5–7 are the declaration-level passes this page indexes.
-**Status.** All twenty-two rows opened at `f9e8bc5`. Four `placed`, eighteen `partial` with the
+**Status.** All twenty-two rows opened at `f9e8bc5`. Five `placed`, seventeen `partial` with the
 missing bundle named. Nothing compiled. No defect claimed.
 
 **The argument in one paragraph.** The appendices build the objects the main proof consumes: an
@@ -12,8 +12,8 @@ near-zero moments (A.2); the heat exterior's endpoint jets (A.4, A.6) and the fl
 its printed `1/2` (A.9); the axis series with its differential equation (B.1), its scaled solution
 (B.2), its model bounds (B.3), its exit (B.5) and its common analytic rectangle (B.6); and the
 stress cone, first as a compact loop family (C.1), then restored after a radial patch (C.2), then
-tested (C.3). Every one of those now has a declaration at a cited line. Four rows are the paper's
-statement outright. The other eighteen are the display's *bundle* — a conjunction of clauses the
+tested (C.3). Every one of those now has a declaration at a cited line. Five rows are the paper's
+statement outright. The other seventeen are the display's *bundle* — a conjunction of clauses the
 tree proves one by one, or a normalisation it never states — and each row below names which.
 
 **To check a row in five minutes.** Open the anchor and read the declaration's statement. Read the
@@ -30,7 +30,7 @@ that is a missing statement, not a false one. Two rows need outside reading and 
 | A.3 `ns.txt:6491` | `FiveProfileMoments.lean:202` `momentMatrix_det_ne_zero`, `:221` `matrixEquiv_apply` | `partial` — printed normalisers, `U₀ = 0` |
 | A.4 `ns.txt:6622` | `AppendixHeatResults.lean:66` `endpoint_derivatives`, `:89` `uniform_positive_derivative_bound`, `:143` `small_argument_remainder` | `partial` — order (A.6), profile, stage boundaries, patches |
 | A.5 `ns.txt:6752` | `PressureDatum.lean:401` `manuscript_prefix_bound`, `pressure_le_of_ideal_prefix`, `ideal_prefix_mass` | `partial` — analyticity, evenness, `Π₀` independence, `Π′₀` sign |
-| A.6 `ns.txt:6975` | `AppendixHeatResults.lean:66`, `:76` `derivative_bound_rising`, `:143` | `partial` — heat ODE, `K_r < 0`, closed-interval smoothness |
+| A.6 `ns.txt:6975` | `RadialHeatProfile.lean:624` `radial_heat_equation`, `RadialHeatProfile.lean:635` `forward_radial_heat_equation`, `RadialHeatProfile.lean:660` `radialProfile_derivative_neg`; `HeatProfileExtension.lean:242` `physicalProfile_contDiffOn` | `placed` — read |
 | A.7 `ns.txt:7019` | `TerminalEdgeFactor.lean:1256` `profileStress_factorization`, `:1467` `profile_uniform_cone`, `:1659` `profile_true_cone` | `partial` — three-bump compensation through `y = 1/2` |
 | A.8 `ns.txt:7102` | `TerminalEdgeFactor.lean:1651` `profileP`, `:1654` `profileJ` | `partial` — limit-tensor support, exact moment hypotheses |
 | A.9 `ns.txt:7179` | `FlatPrimitivePaper.lean:76` `exists_factor_on_rectangle` | `placed` — read |
@@ -66,12 +66,14 @@ is one declaration), **B.8** (the branch is proved, the moments are not), **B.5*
 cubic endpoint, `S_q` located), **C.3** (the seed test is the paper's own, with a compact
 threshold). `APPENDIX_ROWS.md` §6 and §7 give each a paragraph. A.3, A.7, A.8, B.1 and B.4 kept
 their labels and gained sharper fragments; A.7's cone is proved for the *actual* terminal stress
-and B.4's quantifier order is the paper's.
+and B.4's quantifier order is the paper's. A.6 is the one label that moved: §8 of the detail
+places it, because `RadialHeatProfile` proves the heat equation, the monotonicity and the
+closed-interval smoothness that the earlier pass had recorded as missing.
 
 ## What this page does not claim
 
 - No recompilation and, outside the four `read` rows, no proof-term replay.
-- An absent bundle is a missing statement, not a false one. The eighteen `partial` rows each
+- An absent bundle is a missing statement, not a false one. The seventeen `partial` rows each
   state a display the tree never assembles as one object; the audit's standing finding is that a
   defect *would* hide here, not that one has been found.
 - No ledger change. `ns-audit` stays at `92cbc06d`; the only later addition there is an errata note
