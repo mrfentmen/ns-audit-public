@@ -2,8 +2,8 @@
 
 Created 30 November 2026. Twenty-five items, ordered by dependency rather than
 importance. Each item has a done-condition that a check or a document can
-verify, so "done" does not mean "felt finished". Twenty-two are closed as of the
-fourth pass; three remain.
+verify, so "done" does not mean "felt finished". Twenty-three are closed as of the
+fourth pass; two remain.
 
 **Rules that bind every item.** No item may move a ledger count or edit a
 document frozen for readers at `92cbc06d`; where it would, it is marked
@@ -34,10 +34,13 @@ means it is the next tranche. `[blocked]` names what it waits on.
    anchor check, the invariants check and the document lints with one exit
    status. Done when one command from a clean tree prints four ok lines and
    returns 0 only if all four pass.
-6. **Narrative-count guard.** `ledger_check.py` validates rows and sentinels but
-   not prose sentences quoting counts. Extend it so any quoted count in
-   `MANUSCRIPT.tex` / `CAVEMAN.md` / `LAYMAN.md` must equal the ledger sentinel.
-   Done when a planted "thirty-two" in a narrative sentence fails.
+6. **[done] Narrative-count guard.** `ledger_check.py` now matches the three
+   canonical count sentences and compares every captured number with the
+   sentinel. A planted "Thirty-two are placed" fails with
+   `MANUSCRIPT.tex: narrative says 'Thirty-two' for placed, ledger has 40`;
+   the real tree passes. The guard also found a real drift: MANUSCRIPT's
+   limits sentence said 37 unread (32 unplaced, 6 partial-unread); it is now
+   corrected to 33 unread (32 partial-unread, 1 partial-inexpressible).
 7. **PDF guard beyond the front door.** The sidecar-hash and commit-order check
    covers `UNIQUENESS_PROOF_MAP_SHORT.pdf` only. Add sidecars for `CAVEMAN.pdf`,
    `LAYMAN.pdf` and `MANUSCRIPT.pdf`. Blocked on: the typeset workflow mapping
