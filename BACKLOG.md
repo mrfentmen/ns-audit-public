@@ -2,8 +2,8 @@
 
 Created 30 November 2026. Twenty-five items, ordered by dependency rather than
 importance. Each item has a done-condition that a check or a document can
-verify, so "done" does not mean "felt finished". Fifteen are closed as of the
-third pass; ten remain.
+verify, so "done" does not mean "felt finished". Seventeen are closed as of the
+third pass; eight remain.
 
 **Rules that bind every item.** No item may move a ledger count or edit a
 document frozen for readers at `92cbc06d`; where it would, it is marked
@@ -91,13 +91,20 @@ means it is the next tranche. `[blocked]` names what it waits on.
 17. **Exponent and dimension audit.** Compare `physicalLoss`, `potentialLoss`
     and `pressureLoss` with the paper's printed §9 loss symbol by symbol. Done
     when each difference is stated, or the absence of one is.
-18. **Finite-stage witness body.** Read `exists_candidate_witness_of_finite_stages`
-    (`GermCandidateAssembly.lean:164`) and the schedule selection behind
-    `StageEstimates.exists_schedule`. Done when the finite-stage choice, the
-    doubling clause and the two vanishing-jet clauses are each anchored.
-19. **Endpoint branch body.** Read `actual_germ_stage_endpoints_of_estimates`
-    and confirm its hypotheses are exactly `estimates` plus the field data.
-    Done when the hypothesis list is enumerated from the proof term.
+18. **[done] Finite-stage witness body.** §16 reads
+    `exists_candidate_witness_of_finite_stages` (`GermCandidateAssembly.lean:164`):
+    the schedule is `E.exists_schedule` (`MixedCandidateAssembly.lean:67`), the
+    doubling is its `:72`, and the two vanishing-jet clauses are `:75` and `:76`.
+    The body builds the three endpoint families and the blowup; no extra
+    hypothesis is added. Done when the choice, the doubling and both vanishing
+    clauses are anchored — checked.
+19. **[done] Endpoint branch body.** §17 enumerates the hypotheses of
+    `actual_germ_stage_endpoints_of_estimates` (`GermEndpointInputs.lean:436`):
+    the fixed run, the five field sequences, `E`, and exactly three `EqOn`
+    initial-stage equalities. The body derives every extension from
+    `PhysicalJets.of_rawStage` on the record's three bounds (`:463`, `:466`,
+    `:469`); no endpoint-existence hypothesis remains. Done when the list is
+    read from the term — checked.
 20. **Carrier data.** Read `runData` / `meanCycleInput` and the
     `ActualCandidateConstruction` carrier, charts and wave sums only as far as
     needed to name the geometric threshold's role. Done when `qbig`,

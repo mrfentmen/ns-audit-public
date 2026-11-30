@@ -3,9 +3,9 @@
 **Upstream.** `openai/NavierStokesAndEuler@f9e8bc5b38b6e212696e8a30e3e91517af887bbd`
 **Paper.** `.setup/paper/ns.txt:29` (Theorem 1.1); contents list `.setup/paper/ns.txt:9`
 **Audit.** `ns-audit-public@92cbc06d` (E167)
-**Status.** `read` for the assembly chain in §§1–5 and the interior seam in §§11–12.1, 14;
+**Status.** `read` for the assembly chain in §§1–5 and the interior seam in §§11–12.1, 14, 16–17;
 `derived` for the clause table in §4 and the producers' closure in §§13–13.1; `unverified` for
-the bodies named in §15. Nothing compiled. No defect claimed.
+the bodies named in §18. Nothing compiled. No defect claimed.
 
 §10 ends at the whole-space force. The per-section maps stop there, the appendices are in
 `APPENDIX_ROWS.md`, and the pressure chain is in the two pressure files. The one thing no map
@@ -190,10 +190,10 @@ The rest clause survives the dilation because `rescale` fixes time: the clause i
 
 ## 7. What this pass does not establish
 
-- **`unverified`:** the bodies listed in §15 — the finite-stage witness, the schedule selection,
-  the per-mode bounds under `current_potential_bound` / `current_pressure_bound`, and the
-  `ActualCandidateConstruction` carrier. §§11–14 read the seam and the `StageEstimates` record,
-  not the construction's body.
+- **`unverified`:** the bodies listed in §18 — the per-mode bounds under
+  `current_potential_bound` / `current_pressure_bound` and the `ActualCandidateConstruction`
+  carrier. §§11–14 read the seam and the `StageEstimates` record; §§16–17 open the finite-stage
+  witness and the endpoint branch.
 - **No compile and no kernel replay.** The term was read, not replayed. The kernel evidence
   remains E72/E73/E75 at the pinned commit.
 - **No statement-level claim is revised.** `CROSSWALK.md`'s Theorem 1.1 row (E167) stays
@@ -401,13 +401,89 @@ constructed)
 **Code fact.** There is no endpoint-existence hypothesis left at the theorem. The paper's
 "extend the fields to the terminal edge" step is a theorem applied to `estimates`.
 
-## 15. What Part II does not open
+## 16. The finite-stage witness: the schedule is a conclusion
 
-- `exists_candidate_witness_of_finite_stages` body, `GermCandidateAssembly.lean:164` onward:
-  the finite-stage selection, the schedule choice, and the `ThreeSmoothSums` /
-  `VanishingJointJets` discharge. `unverified`.
-- `StageEstimates.exists_schedule` (`MixedCandidateAssembly.lean`): the schedule construction,
-  including the doubling and `1 / a j < qbig` clauses. `unverified`.
+`exists_candidate_witness_of_finite_stages` (`GermCandidateAssembly.lean:164`) is the theorem
+`witness` applies. Its body takes the schedule from the record, not from a hypothesis
+(`GermCandidateAssembly.lean:223`):
+
+```lean
+obtain ⟨a, hal, hap, had, ham, hat, hgap, hs, hz⟩ :=
+  E.exists_schedule F.data.h_pos F.data.h_lt_half hqbig 1
+```
+
+| Clause | Bound at | Source |
+|---|---|---|
+| `1 ≤ a 0`, `0 < a j` | `hal`, `hap` | `StageEstimates.exists_schedule` (`MixedCandidateAssembly.lean:67`) |
+| `2 * a j ≤ a (j + 1)` | `had` | the same theorem, stated at `MixedCandidateAssembly.lean:72` |
+| `StrictMono a`, `a → ∞` | `ham`, `hat` | the same |
+| `1 / a j < qbig` | `hgap` | the same, `MixedCandidateAssembly.lean:74` |
+| `ThreeSmoothSums a h A B P` | `hs` | the same, `MixedCandidateAssembly.lean:75` |
+| `VanishingJointJets (residual …)` | `hz` | the same, `MixedCandidateAssembly.lean:76` |
+
+So the finite-stage choice is a conclusion of the record, not an assumption. The schedule theorem
+delegates to `MixedDiagonalResidual.exists_physical_schedule_residual_zero`
+(`MixedDiagonalResidual.lean:200`), which states the same eight clauses with the three raw bounds
+as inputs; its body is not read here. (read for the call and the projection; `derived` that the
+delegate produces the bounds.)
+
+The rest of the witness body is the three endpoint families and the blowup:
+
+- `hA0` (`GermCandidateAssembly.lean:232`), `hP0` (`GermCandidateAssembly.lean:236`) and `hB0`
+  (`GermCandidateAssembly.lean:242`) build the stage-zero extensions at the axis. The first two
+  choose from proved `Nonempty` propositions; the third uses
+  `MixedDiagonalExtensions.extension_of_eventually_zero`.
+- The five support hypotheses are transferred to the stages, stage zero being the initial field,
+  and `MixedDiagonalExtensions.diagonal_awayExtensions_local` produces `ea`, `eb`, `ep`.
+- `hcut` is `LocalAngularDiagonal.spatialCut_angularSum_divergence`
+  (`GermCandidateAssembly.lean:262`); `haxis` is `origin_blowup` (`GermCandidateAssembly.lean:146`,
+  applied at `GermCandidateAssembly.lean:264`).
+- `CandidateConsequences.mixed_exists_force_with_consequences`
+  (`GermCandidateAssembly.lean:266`) returns the forcing, `CandidateProperties`, smoothness, the
+  H3 blowup, the decaying force jets and the boundary-jet identification in one theorem.
+
+**Code fact.** The witness adds no hypothesis: the only inputs are `E`, the five support lemmas,
+the three endpoint hypotheses and the two axis hypotheses. The schedule, the three extension
+families and the force are all produced.
+
+## 17. The endpoint branch: three equalities, then `RawStageBounds`
+
+`actual_germ_stage_endpoints_of_estimates` (`GermEndpointInputs.lean:436`) is what
+`ActualCandidateAssembly.endpoints` (`ActualCandidateAssembly.lean:1100`) applies. Its hypotheses
+are, in order:
+
+| Group | Hypothesis |
+|---|---|
+| the fixed run | `B N0 N`, `4 ≤ N`, `qbig ≤ ChartScales.Q N` |
+| the three stage sequences | `initial`, `stages`, `D`, `pInitial`, `pStages` |
+| the record | `E : StageEstimates h qbig A B P` |
+| initial potential | `hInitial : EqOn initial (potential + initial stream family)` on the physical sublevel |
+| initial direct | `hDirect : EqOn (rawSeries D 0) (initial angular family)` |
+| initial pressure | `hPressure : EqOn pInitial (pressure + initial pressure family)` |
+
+The conclusion is `ActualEndpointInputs.EndpointInputs` (`ActualEndpointInputs.lean:28`): for each
+`x` with `x 2 ≠ 0` and `endpointRoot (2h) (x 2) < qbig`, a `OneSidedExtension` for every stage, in
+each of the three families.
+
+The body is one application of the base theorem (`GermEndpointInputs.lean:396`) with the same
+field data, plus three derivations of jets from the record:
+
+- `PhysicalJets.of_rawStage E.potential_bound` at `j + 1` (`GermEndpointInputs.lean:463`,
+  constructor at `GermEndpointInputs.lean:53`);
+- `PhysicalJets.of_rawStage E.direct_bound` at `j` (`GermEndpointInputs.lean:466`);
+- `PhysicalJets.of_rawStage E.pressure_bound` at `j + 1`, after `pressureStages_succ`
+  (`GermEndpointInputs.lean:469`).
+
+**Code fact.** There is no endpoint-existence hypothesis. Every extension is derived from the
+`RawStageBounds` fields of `E`; the only non-record hypotheses are the three `EqOn` statements at
+the initial stage, and `ActualCandidateAssembly.endpoints` (`ActualCandidateAssembly.lean:1100`)
+discharges those by `rfl`, with the direct case after `directStages_zero`. (read)
+
+## 18. What Part II still does not open
+
+§§16–17 opened the finite-stage witness and the endpoint branch. What remains is the arithmetic
+under the two current bounds and the carrier.
+
 - The per-mode bodies under `current_potential_bound` / `current_pressure_bound`. `unverified`.
 - `runData` (`ActualCandidateAssembly.lean:476`), `meanCycleInput` (`:483`), and everything
   under `ActualCandidateConstruction`: carrier, charts, wave sums. `unverified`.
