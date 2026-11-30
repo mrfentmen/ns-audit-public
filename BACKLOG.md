@@ -2,8 +2,8 @@
 
 Created 30 November 2026. Twenty-five items, ordered by dependency rather than
 importance. Each item has a done-condition that a check or a document can
-verify, so "done" does not mean "felt finished". Twenty-three are closed as of the
-fourth pass; two remain.
+verify, so "done" does not mean "felt finished". Twenty-four are closed as of the
+fourth pass; one remains.
 
 **Rules that bind every item.** No item may move a ledger count or edit a
 document frozen for readers at `92cbc06d`; where it would, it is marked
@@ -45,9 +45,11 @@ means it is the next tranche. `[blocked]` names what it waits on.
    covers `UNIQUENESS_PROOF_MAP_SHORT.pdf` only. Add sidecars for `CAVEMAN.pdf`,
    `LAYMAN.pdf` and `MANUSCRIPT.pdf`. Blocked on: the typeset workflow mapping
    each PDF to its source. Done when a stale PDF fails the check.
-8. **`cited=0` in the sentinel.** The zero-count `cited-unchecked` row sits
-   outside the machine-readable sentinel. Add it to the regex and to all seven
-   documents in one commit. Done when a sentinel missing the field fails.
+8. **[done] `cited=0` in the sentinel.** The regex now requires
+   `placed=N cited=0 weaker=...` and all seven documents carry it. A README
+   with the field removed fails as "no ledger sentinel"; the tree passes.
+   `CROSSWALK.md` and `NEXT.md` are committed at HEAD plus the sentinel only,
+   so their deliberate uncommitted errata are untouched.
 9. **[done] Public-hash lint.** Every 7–12 hex token in a `ns-proof` document
    (the working note `BACKLOG.md` excluded) must resolve in `.tmp-public`, be
    the pinned upstream hash, or be allowlisted with a reason (`1152000` is a
