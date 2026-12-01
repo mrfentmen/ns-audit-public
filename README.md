@@ -39,9 +39,12 @@ finding about upstream, and gets labelled as such.
 
 ## Version control
 
-Local repository, branch `main`, no remote. Commits track the documents and the four checkers.
-Publication — a remote, a public URL, a place in the audit's history — is a separate decision
-and has not been made.
+Local repository, branch `main`. Commits track the documents and the four checkers.
+
+Published 30 November 2026 as branch `ns-proof` of `mrfentmen/ns-audit-public`, a branch with
+its own history rather than a merge into the audit's. The repository's default branch is left
+at `92cbc06d`, so every reviewer link into the frozen audit still resolves to the text those
+readers hold. This branch adds nothing to that audit's history and changes none of its files.
 
 ## Contents
 
