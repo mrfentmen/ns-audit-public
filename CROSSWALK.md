@@ -620,3 +620,23 @@ of the paper's statement and the bundle that has no single declaration. That is 
 not a defect. No result is unplaced.
 
 <!-- ledger: placed=40 cited=0 weaker=1 partial_unread=32 partial_inexpressible=1 unplaced=0 total=74 -->
+
+## Errata, post-freeze (2026-11-30)
+
+`ns-audit` is frozen at public `92cbc06d` because three readers hold links into it. This section
+is the one authorised addition after that freeze: an errata note from the later proof-term pass in
+`ns-proof/`. It changes no row's status and no count.
+
+**Corollary B.6 (`partial, unread`, E170).** The row's module family is `NaturalAxisJointAnalytic`.
+At declaration level that module states the paper's common-neighbourhood clause as one theorem:
+`NaturalAxisJointAnalytic.lean:126` `exists_common_joint_analytic_profiles` produces `δ`, `σ`, the
+cutoff condition, the input bundle, `Λ₀ > 0` and **one** open `Ω` containing
+`Icc 0 (41/10) ×ˢ Icc (-1) 1`, such that for every `Λ ≥ Λ₀` and every `C ≥ d.normalizationThreshold Λ`
+there is a profile with `phi`, `u`, `average`, `pressure` analytic on `Ω` and `f`, `U`, `Ubar`, `Pi`
+analytic on `domain Λ`. For B.6 the analytic clause is therefore not a missing bundle.
+
+The row stays `partial`, because B.6 is the paper's composition of B.5, B.8 and B.6's own
+continuation, and B.5 and B.2 are partial here. What shrinks is the missing descriptor: what
+remains unmatched is the cone and factorization on `X₀ < X ≤ X₀e^{t_c}` and the reserve rectangle.
+Recorded in `ns-proof/APPENDIX_ROWS.md` §6. Ledger unchanged: 40 exact, 1 weaker, 32
+partial-unread, 1 inexpressible, 0 unplaced, 74.

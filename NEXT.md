@@ -66,14 +66,17 @@ bundle is false. The distinction is the one the whole audit keeps:
 
 ## Deferred until the outside review closes
 
-- **Send the two reviewer messages.** The Lean-reader and PDE-reader notes are written and
-  pinned to public `f01568e`; neither has been sent to a named person yet. The 25 November
-  review was AI-assisted and is not an outside human read.
+- **Await the reader replies.** The Lean-reader and PDE-reader notes are written in
+  `REVIEWER_MESSAGES.md` and pinned to public `92cbc06d`; they have gone to three readers and
+  **no reply has arrived as of 27 November 2026**. Silence says little this early. The names,
+  dates and versions sent belong in the reviewer log below, and the 25 November review was
+  AI-assisted and is not an outside human read.
 - **Status tag at checkpoint 3.** Add "named, not replayed" to the front door and to the
   harmonic box in `PRESSURE_RECOVERY_MAP.md`. Deferred so the pinned text stays byte-identical
   while reviewers read it; both documents already state the limitation in their status lines.
 - **Evidence labels in `LAYMAN.md`.** Tag findings as read, built, or checked by Comparator, so
   kernel and build results are not read as statement-level findings. Polish, not a claim change.
-- **Reviewer log.** Recipients, dates, versions sent, and replies. Empty until a person replies.
+- **Reviewer log.** Recipients, dates, versions sent, and replies. Three messages out, zero
+  replies; nothing to credit yet.
 
 <!-- ledger: placed=40 cited=0 weaker=1 partial_unread=32 partial_inexpressible=1 unplaced=0 total=74 -->
